@@ -1,10 +1,10 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete; T1a initial shell checkpoint done (2026-10-04); T1 stays partial; next is T2
+Status: T0 complete; T1a shell and upload-selector checkpoints done; T1 stays partial; T2 offline spike checkpoint done (2026-10-04); T2 live quality gate open
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
-Scope: local Next.js + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
+Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
 
 This is the single implementation task record. Fill in the working directory/branch, decisions, evidence and remaining blockers below. Tick an item only after inspecting its deliverable or recording the actual check. Do not create another build tracker.
 
@@ -12,7 +12,7 @@ This is the single implementation task record. Fill in the working directory/bra
 
 > Read PRD_V2.md and TODOs_V2.md in my prepared v2 folder and implement this limited release. Inspect frontend/ and backend/ and their governing instructions before editing. Extend my scaffolds without regenerating them. Use the frontend-design-pro agent with the shadcn skill for a calm OpenAI/OpenRouter-inspired dashboard; pass the explicit PRD design direction so decorative defaults do not take over the app. Delegate backend work to a backend implementation agent that loads the ali-nestJS skill, adapting its structure to Drizzle and this two-call OpenAI flow. Follow the mandatory agent and checkpoint rules below. Keep this file as the task record. Start with a small shadcn shell and labeled fixture preview, run the OpenAI quality spike before completing the full dashboard, then finish the UI and connect the minimal API. Do not bring over the v1 editor, segmentation/compositor, queue/worker, auth, provider framework or paid-model comparison. Complete independent work when configuration is missing, keep blocked evidence open, and ask for a bounded budget before live calls. Local task commits are authorized and required at each checkpoint. Update this TODO record and reset context at every task boundary before continuing. No project moves, v1 edits, deployment, pushes or external messages are authorized by this handoff.
 
-Verify actual installed agent/skill names and paths; casing or aliases may differ. If a required capability is unavailable, report the exact missing capability and keep that delegation requirement pending; continue independent work where possible. Do not silently replace required delegation with coordinator-only implementation or claim delegation that did not happen. Read the installed Next.js documentation required by scaffold instructions. Preserve npm lockfiles and actual primitive/icon choices. If using the custom frontend agent from an ancestor directory, verify its model and project scope; the prior owner preference excludes Fable. No global agent/model-setting changes are required by this task.
+Verify actual installed agent/skill names and paths; casing or aliases may differ. If a required capability is unavailable, report the exact missing capability and keep that delegation requirement pending; continue independent work where possible. Do not silently replace required delegation with coordinator-only implementation or claim delegation that did not happen. Read version-appropriate Vite/React documentation when needed; the recorded owner scaffold decision supersedes the earlier Next.js assumption. Preserve npm lockfiles and actual primitive/icon choices. If using the custom frontend agent from an ancestor directory, verify its model and project scope; the prior owner preference excludes Fable. No global agent/model-setting changes are required by this task.
 
 ## Required agent and skill usage
 
@@ -34,12 +34,12 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: T1a initial shell checkpoint done (2026-10-04). **T1 stays partial** (T1b form/gallery/locales/result states come after T2). T2 not started.
-- Completed work and evidence: shadcn shell (220 px sidebar, Create post / Inspiration, top bar, mobile Sheet), Create post layout with a labeled fixture poster, Inspiration placeholder. Checks and browser evidence under T1 below; screenshots in `v2/evidence/t1a/`.
-- Repositories / branches / checkpoint references: `v2/frontend` `master` at `47f2275` (T1a). `v2/backend` `master` unchanged at `b82f414`. `v2/` docs `main`: T1a docs commit follows `aefa085` (get its hash from `git log`).
-- Blockers / remaining acceptance checks: T2 needs `OPENAI_API_KEY`, a chosen prompt model and a live request/spend cap from the owner before any live call. EVOS/basket inputs not provided. All V2 criteria remain open.
-- Running services owned by this session: none (T1a dev server stopped). To restart: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command containing `npm run dev`, even inside tmux.
-- Next action: T2 OpenAI spike. Start with offline work (check current OpenAI docs, write the minimal two-call service and prompt contract with retries disabled). Ask the owner for key, prompt model and a bounded budget before any live call. Backend delegate loads `ali-nestjs`.
+- Current task / state: **T2 partial** — offline spike checkpoint done (2026-10-04); no live call made. Upload-selector frontend checkpoint (owner addition) done. **T1 stays partial.**
+- Completed work and evidence: T2 offline OpenAI service, prompt contract, tests, dry-run-first CLI with run ledger and lock (see "T2 offline checkpoint" below; dry-run output `v2/evidence/t2/dry-run-output.txt`). Upload selectors with react-dropzone + shadcn Attachment (see "Upload checkpoint" under T1; screenshots `v2/evidence/t1-uploads/`).
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `70aa942` (T2 offline). `v2/frontend` `master` at `a82d788` (uploads). `v2/` docs `main`: this checkpoint's docs commit follows `9773562` (get its hash from `git log`).
+- Blockers / remaining acceptance checks: (1) owner live-call bound not given — proposal under T2; (2) owner must confirm or edit the DRAFT seller sample `v2/evidence/t2/samples/pink-perfume-mirror.draft.json`; (3) owner's manual playground prompt needed for the PRD 4.1 baseline; (4) model access, 1024×1280 output, `usage` return and real cost are unverified until a live call; (5) EVOS/basket inputs not provided. All V2 criteria remain open.
+- Running services owned by this session: none (dev server stopped, port 5173 free). To restart the frontend: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command containing `npm run dev`, even inside tmux.
+- Next action: continue T2 in a fresh session. (a) Read PRD 4.1 and inspect `/Users/mac/Desktop/LearnDEV/gpt-image-playground` read-only. (b) Backend delegate (`ali-nestjs`) adds a manual-prompt, image-only spike mode under the same ledger/lock/cap, so the baseline comparison can run. (c) With the owner's bound, sample confirmation and manual prompt, run the live spike and record every attempt. Do not run `--live` before the bound is recorded here.
 
 Fresh-session instruction:
 
@@ -114,6 +114,16 @@ Requirements: V2-02, V2-03.
 
 Sequence: build only the basic shell and a labeled preview first, then run T2. Complete the remaining form, gallery, localization and UI polish after the quality review. If paid access is unavailable, independent fixture work may continue, but record that quality is unverified and keep integration gated.
 
+### Owner addition — upload components (2026-10-04)
+
+The owner authorized adding `react-dropzone` and official shadcn `Attachment` while the backend delegate builds T2 offline. This is a limited frontend checkpoint, not completion of T1 or T2. The owner reports that the general-purpose backend agent loading `ali-nestjs` is building the OpenAI service, prompt contract, tests, and dry-run-first CLI/run ledger, with no live calls; its checks and results remain subject to coordinator review.
+
+- [x] Delegate the upload addition to `frontend-design-pro` with the `shadcn` skill; assign only `frontend/` files and preserve the backend delegate's work. Confirm existing package/component changes before installing anything, as the owner may already have added them.
+- [x] Add/use `react-dropzone` and official `Attachment` with the actual Base UI/shadcn preset. Record installed versions and compatibility findings; preserve npm lockfile, Hugeicons and existing tokens.
+- [x] Implement separate product/inspiration selectors with image preview, filename, replace/remove controls, accessible picker, single-file restrictions and clear errors. Preserve one active inspiration; selection or removal must not call OpenAI. Clean up temporary object URLs.
+- [x] Use labeled fixture upload states until the API is connected; never represent file selection as a completed server upload. Keep server validation requirements unchanged.
+- [x] Check keyboard selection, valid/invalid selection, replacement/removal, preview layout and absence of provider calls; run frontend typecheck/lint/build. Record evidence and commit the frontend checkpoint locally. Coordinator updates this record from the latest disk version; do not reset the coordinating session while the backend delegate is still working. Save both delegates' progress before the next context reset.
+
 - [x] Load the shadcn skill, inspect installed components, and retrieve version-appropriate component documentation before implementation. Use the new project's existing setup and `@shadcn` components; no preset replacement.
 - [x] Build the quiet neutral shell: compact sidebar, Create post and Inspiration navigation, clear page title, responsive mobile Sheet. No unrelated analytics or dashboard filler.
 - [ ] Build Product, Inspiration, and Instructions & details sections with previews, replace/remove controls and useful empty/help states.
@@ -145,19 +155,71 @@ The agent also checked keyboard Tab order and visible focus at 1440, Sheet focus
 
 **Known limits (for T1b).** Stock Sheet hides its close button (Esc, outside tap or nav closes it). Sheet's screen-reader title "Sidebar" is hard-coded English in `ui/sidebar.tsx`. Mira preset uses 12 px nav/card text. Dark mode not re-checked after final changes. Remaining T1 items stay open.
 
+### Upload checkpoint (2026-10-04, frontend `a82d788`)
+
+**Before install.** Neither `react-dropzone` nor Attachment was present (checked `package.json`, lockfile, `src/components/ui/`). `npx shadcn view attachment` / `add --dry-run`: base-mira registry item exists; creates only `ui/attachment.tsx`, skips identical `button.tsx`; its `cn` dependency was already installed (0.4.0); `shimmer` and `scroll-fade-x` come from `shadcn/tailwind.css`; `scrollbar-none` (AttachmentGroup only) is undefined.
+
+**Delegation.** `frontend-design-pro` (`model: opus`, not Fable), told to load `shadcn`; it reported loading it, running `shadcn info --json` and reading the base Attachment docs. Coordinator reviewed code, re-ran checks and did its own browser pass.
+
+**Installed.** `react-dropzone@20.1.2` (adds `attr-accept`, `file-selector`). `npx shadcn add attachment` (CLI 4.21.1) created only `src/components/ui/attachment.tsx`; preset, `components.json` and CSS unchanged. Compatibility: works as shipped with Base UI; overrides by className only — full-width vertical layout, `object-contain` instead of the cropping `object-cover`, and full `text-destructive` for error text (stock `/80` measured 4.11:1, below AA). AttachmentGroup not used. With a validator, react-dropzone 20 never reports `isDragAccept`, so the drag highlight uses `isDragActive && !isDragReject`. `npm audit` reports a high `braces` advisory from the existing `shadcn` CLI chain, not react-dropzone.
+
+**Built.** `lib/image-probe.ts` (header sniffing: format, dimensions, APNG/animated WebP), `lib/image-file.ts` (limits, validator, decode check, error mapping), `hooks/use-image-slot.ts` (`UploadState`, single slot with `{source:'upload'} | {source:'gallery'}` union for exactly one inspiration; owns object URLs), `create-post/{image-dropzone,image-attachments}.tsx`; `form-outline.tsx` steps 1–2 now hold selectors; step 3 stays an outline; Generate stays disabled. Selections use Attachment `state="idle"` with a "Local preview · not uploaded" badge; no simulated upload states.
+
+**Checks (coordinator re-run).** `typecheck`, `lint`, `build` pass. No `fetch`/XHR/`console`/`any` in new code.
+
+**Browser (coordinator, Playwright MCP, fetch/XHR and object-URL hooks).** 1440: product PNG and mirror JPEG selected via the native chooser; previews uncropped (`object-fit: contain`) with format/size/dimensions. Replace inspiration → only the stripe JPEG remains; old URL revoked. `corrupt.png` via Replace → "can't be opened as an image … Your current image is unchanged." Remove → focus returns to the drop area; URL revoked. Keyboard Enter on the focused drop area opened the chooser; `tiny.gif` → "Unsupported file type", linked by `aria-describedby`. `too-big.jpg` (11,000,004 B) → "This file is 10.5 MB. The limit is 10 MB per image." Rejected files created no object URLs. 390 and 768: no horizontal overflow; previews `contain`; actions 32 px tall. Zero fetch/XHR calls; no non-static network requests; no console warnings or errors. The delegate also verified a two-file drop, unmount cleanup (5 created / 5 revoked) and Space activation. Screenshots: `v2/evidence/t1-uploads/` (delegate `01`–`10`, coordinator `coord-01`, `coord-02`).
+
+**Not verified / limits.** Real OS drag-and-drop, screen-reader speech, dark theme, Safari/Firefox, APNG/animated WebP/>30 MP fixtures; no unit tests (no frontend test framework). Client limits use binary units (10 MiB = 10,485,760 B; 20 MiB combined) — **T3 must use the same byte units server-side**. The combined 20 MiB check cannot trigger while each file is ≤10 MiB. Strings are English only (uz/ru in T1b). Remaining T1 items stay open.
+
 ## T2 — Validate the two-call OpenAI approach early
 
 Requirements: V2-04, V2-05, V2-08.
 
 - [ ] Check current official OpenAI SDK/API guidance for vision prompt preparation and image edits with multiple reference images. Verify supported 4:5 native resolution and required model access; record links/date and chosen IDs.
-- [ ] Configure an actual vision-capable prompt model and the quality-first image model in ignored backend env. Start by evaluating `gpt-image-2.5-sunburst` if available; report unavailable access instead of silently selecting another provider/model.
-- [ ] Implement a minimal reusable spike using the two source images, seller inputs and the PRD prompt contract. One prompt call then one image call; append the server-owned literal-copy section (or explicit no-new-text rule) and persist the final prompt as specified in PRD section 6; explicitly disable automatic SDK retries. Keep it small enough to become the production OpenAI service.
+- [x] Configure an actual vision-capable prompt model and the quality-first image model in ignored backend env. Start by evaluating `gpt-image-2.5-sunburst` if available; report unavailable access instead of silently selecting another provider/model.
+- [x] Implement a minimal reusable spike using the two source images, seller inputs and the PRD prompt contract. One prompt call then one image call; append the server-owned literal-copy section (or explicit no-new-text rule) and persist the final prompt as specified in PRD section 6; explicitly disable automatic SDK retries. Keep it small enough to become the production OpenAI service.
+- [ ] Read PRD section 4.1 and inspect the local playground's direct multi-image request and preview/metadata patterns. Preserve the active backend delegate's work; integrate only applicable patterns after review. Do not replace the scaffold or add masks, model selectors, batches, browser-storage history or streaming.
+- [ ] Prepare a manual-prompt baseline from the owner's successful playground test and compare it with the automatic prompt using identical inputs/model/settings. Within the existing authorized budget, allocate one prompt-preparation call and two image calls for an initial pair, plus the reserved connected-app run. Record every attempt, prompt, settings, returned usage, duration, output and owner feedback. If the existing budget does not cover this, keep the comparison pending and obtain an adjusted bound before running it. No live calls are authorized by this documentation update.
 - [ ] Before live execution, state sample inputs, the number of prompt/image calls and estimated cost when available; obtain a maximum request count and spending bound. Reserve at least one prompt/image pair within that bound for the connected-app check in T5. Ordinary tests stay offline.
 - [ ] With authorization, generate the pink perfume/reference example. Save both inputs, seller facts, prepared prompt, model/settings, actual output, duration and returned usage/request IDs when available.
 - [ ] Evaluate the cosmetic/editorial and EVOS/basket concepts when supplied and within the same authorized bound. The snack reference's colors/brand/copy must not replace seller facts.
 - [ ] Inspect product resemblance, scene coherence, reference adaptation, literal promotional copy and publishability with the owner. Record all attempted samples, including failures and regenerations, rather than only the best output. Record what worked and failed. Model-generated names/claims are failures unless entered by the seller.
 
 Evidence: real API outputs and attributable owner quality feedback. If generation fails or is generic, keep the quality gate open and resolve model/prompt/input issues before expanding integration. Continue independent UI work; do not compensate with v1's pipeline.
+
+### T2 offline checkpoint (2026-10-04, backend `70aa942`) — no live calls
+
+**Docs checked 2026-10-04 (item 1: docs part done; model access open).**
+- [Image generation guide](https://developers.openai.com/api/docs/guides/image-generation): `images.edit` takes an `image` array (`toFile`); response `data[0].b64_json`. Custom size rules: multiples of 16, ratio 1:3–3:1, edge ≤3840, 655,360–8,294,400 px → `1024x1280` is allowed. High-quality complex prompts "may take up to 2 minutes".
+- [Image prompting guide](https://developers.openai.com/api/docs/guides/image-prompting): Sunburst for quality/precise editing, Flare for speed; number and assign roles to reference images; put exact copy in quotes and ask for no extra text.
+- [gpt-image-2.5-sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst): `v1/images/edits` supported; quality `low|medium|high|xhigh|max|auto`; snapshot `gpt-image-2.5-sunburst-2026-09-08`; Tier 1 limit 5 images/min.
+- [gpt-6-luna](https://developers.openai.com/api/docs/models/gpt-6-luna): text+image input, Responses and Chat Completions, structured outputs, reasoning `none`…`max` (default medium).
+- **Model access, accepted size and returned dimensions remain untested** until the first live call.
+
+**Configuration (item 2).** The owner set these in ignored `v2/backend/.env` (observed 2026-10-04; key present, value not displayed): `OPENAI_PROMPT_MODEL=gpt-6-luna`, `OPENAI_IMAGE_MODEL=gpt-image-2.5-sunburst`, `OPENAI_IMAGE_SIZE=1024x1280`, `OPENAI_IMAGE_QUALITY=high`, `OPENAI_TIMEOUT_MS` empty (default 300000). Dry run reports READY.
+
+**Delegation.** `general-purpose` agent; it reported loading `ali-nestjs` and used its naming/layout (`src/openai/` module/service; pure logic under `src/libs/`) without its Prisma/BullMQ/GraphQL/Mongoose stack. Independent review: fresh `code-reviewer` agent. Coordinator re-ran all checks and read the paid-call paths.
+
+**Built (item 3).** Deps `openai@7.27.0`, `zod@4.6.5`, `sharp@0.35.5`; `.data/` ignored.
+- `OpenAIService.preparePrompt`: one `responses.create` call with `zodTextFormat` strict output, both images as data URLs (product first), local zod validation. Refusal, `incomplete` status or invalid output → typed error, so no image call can follow. `responses.parse` was not used because it loses the request ID and typed errors on failure.
+- `OpenAIService.generateImage`: one `images.edit` call, images `[product, inspiration]`, configured size/quality, `n: 1`, `background: opaque`, `output_format: png`. Decodes and validates the output with sharp; reports a size mismatch instead of cropping.
+- Client `maxRetries: 0`, and `maxRetries: 0` + timeout passed on every request.
+- Prompt contract `prompt-contract.v1` (PRD §6). `assembleFinalPrompt` appends the exact copy verbatim between `<<<EXACT_COPY` / `EXACT_COPY>>>` markers, or a no-new-text rule when empty. Deviation: the prompt model sees the exact copy as numbered lines marked "layout planning only, do not reproduce" so it can plan hierarchy and warn about language mismatch.
+- `OpenAICallError`: stage, kind, `outcomeUnknown`, `mayChargeAgain`, request ID, HTTP status/code; never upstream messages or headers.
+- `scripts/openai-spike.ts` (`npm run spike:openai`): dry run by default (does not read the key, construct a client or touch the network). `--live --max-runs N` takes an exclusive `ledger.lock`, checks the cap against `ledger.jsonl`, writes an `attempt` line before each provider call and an outcome line after, saves inputs, seller input, settings, prepared prompt, `final-prompt.txt` (before the image call), output and `run.json`. Never retries. Stale locks are never auto-deleted.
+- Not wired into AppModule yet; nothing loads `.env` into Nest (T3).
+
+**Checks (coordinator re-run).** `npm run build` pass; `tsc --noEmit` pass; eslint 0 errors (1 existing scaffold warning, `main.ts:8`); `jest` 19 suites / 209 tests pass (delegate-reported coverage before the lock fix: 97.6% statements, 94.6% branches); `test:e2e` 1/1. Dry run on the DRAFT sample: exit 0, "OpenAI client: not constructed", "OPENAI_API_KEY: not read", no ledger or run folder created — `v2/evidence/t2/dry-run-output.txt`.
+
+**Independent review.** Fresh `code-reviewer`, offline only. One HIGH finding: the run-cap check was not atomic, so two concurrent `--live` runs could both pass. Fixed by the delegate with an exclusive lock held from before the ledger read until the run ends (10 new tests); coordinator re-ran all checks. Reviewer found retries, call counts, ledger ordering, verbatim copy, secrets, error mapping and output validation sound. This review covers the offline spike only; T5's independent review of the connected app is still required.
+
+**Live-run proposal (needs owner approval; not authorized).**
+- Rates (pricing and model pages, read 2026-10-04): Luna $0.10/M input, $0.50/M output (image-input rate not listed separately). Sunburst $5/M text input, $8/M image input, $30/M image output.
+- Output tokens per image are **not officially documented**. A community-posted gpt-image-2 formula (GPT Image 2.5 reportedly shares its token range) gives 6,119 tokens at 1024×1280 for the top quality → ≈$0.18. **Unverified.** Per-run estimate ≲$0.25 (prompt call ≲$0.01). Actual cost is known only from returned `usage`; the SDK marks image `usage` as gpt-image-1 only, so it may be absent (then cost is unknown).
+- Calls needed: auto run on the sample (1 prompt + 1 image); manual-prompt baseline (1 image, same inputs and settings); reserved T5 connected-app run (1 prompt + 1 image); one spare pair for a failure or regeneration. **Proposed bound: ≤3 prompt calls, ≤4 image calls, ≤$2.00 total.**
+- The CLI has no manual-prompt (image-only) mode yet. Add it under the same ledger/lock/cap before the baseline run.
+
+**Open in T2.** Model access and real output; PRD 4.1 playground inspection; manual baseline; owner bound; owner confirmation of the DRAFT seller sample (`v2/evidence/t2/samples/pink-perfume-mirror.draft.json`: product + inspiration #3 mirror concept; name/details/copy are placeholders); product image is only 360×360, which may limit fidelity. Undici gives up after about 300 s without response headers whatever the timeout; a longer wait needs a custom Agent. Gallery pick #6 (`…6966574421953611…`) has a visible "Prompt:" text overlay, which contradicts T0's exclusion rule; replace it in T1b.
 
 ## T3 — Implement the minimal NestJS API and local storage
 
@@ -180,12 +242,13 @@ Evidence: inspected API behavior with fixture OpenAI responses and a confirmed i
 
 Requirements: V2-02 through V2-07.
 
-- [ ] Use one typed frontend API client and the `/api/*` rewrite to NestJS. Keep API keys and database code out of the frontend.
+- [ ] Use one typed frontend API client and the Vite development-server `/api/*` proxy to NestJS on loopback. Keep API keys and database code out of the frontend.
 - [ ] Replace fixture interactions with uploads, generation submission, bounded status polling and saved-image downloads.
 - [ ] Preserve form inputs/current request ID for reload recovery, without secrets. Reuse the idempotency key on a network retry; use a new one for explicit new generation.
 - [ ] Display only real stages and server statuses, including busy, missing configuration, refusal, billing/quota errors, timeout and interrupted work. Stop polling terminal states and unmounted views.
 - [ ] Ensure Generate another is clearly a new paid request using current inputs. An earlier successful output remains accessible after a later failure.
 - [ ] Make the actual prompt available read-only; ensure copy/download actions never call OpenAI.
+- [ ] Adapt the playground's useful preview/timer patterns to the existing stack: large uncropped output, actual elapsed time, collapsed final prompt/settings metadata and understandable errors. Preserve the previous completed output during a new request or failure. Retain polling; do not introduce partial-image streaming.
 - [ ] Inspect the connected browser flow in both locales and all three target viewport widths; resolve actual layout/interaction defects.
 
 Evidence: a connected upload → prompt → image → download flow with labeled fixtures. This verifies wiring only; the reserved live connected-app check in T5 is required for V2-05.
@@ -209,12 +272,12 @@ Requirements: V2-08, V2-09 and remaining criteria.
 | Criterion | Task | Evidence / status |
 | --- | --- | --- |
 | V2-01 Local setup | T0, T3 | Partial: T0 baseline recorded, `genimage_v2` created, scaffold checks pass. Documented run commands pending T3. |
-| V2-02 Dashboard UX | T1, T4 | Partial: T1a shell verified at 390/768/1440 (English only). Form, locales, states pending T1b/T4. |
-| V2-03 Inputs | T1, T3, T4 | Pending |
-| V2-04 Real prompt preparation | T2, T4 | Pending |
+| V2-02 Dashboard UX | T1, T4 | Partial: T1a shell and upload selectors verified at 390/768/1440 (English only). Remaining form, gallery, locales, states pending T1b/T4. |
+| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors reject wrong type, oversize, corrupt and multi-file input (browser-checked). Server validation, gallery and wrong-role/unknown IDs pending T3/T1b/T4. |
+| V2-04 Real prompt preparation | T2, T4 | Partial: offline prompt service and contract tested (verbatim copy, roles, strict output). No real OpenAI call yet. |
 | V2-05 Real finished post | T2, T4, T5 | Pending |
 | V2-06 Submission/recovery | T3, T4, T5 | Pending |
-| V2-07 Failures/secrets/files | T3, T4, T5 | Pending |
+| V2-07 Failures/secrets/files | T3, T4, T5 | Partial: secret-safe OpenAI error mapping unit-tested offline. API, UI and file-path checks pending. |
 | V2-08 Owner quality review | T2, T5 | Pending |
 | V2-09 Verification | T5 | Pending |
 
@@ -229,13 +292,18 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | OpenAI/OpenRouter dashboard direction with shadcn | User-confirmed; concrete UX criteria in PRD |
 | 2026-10-04 | One format, single local operator, one active task, no editor/auth/worker/queue | Limited-release defaults defined in PRD; record any change before implementation |
 | 2026-10-04 | Required agent/skill delegation, local checkpoint commits and fresh context after each task | Explicit owner instruction; follow checkpoint section, including split T1 |
-| 2026-10-04 | New project scaffolds, v2 database, prompt model and live budget | Scaffolds and database resolved at T0; prompt model, API key and live budget still open |
+| 2026-10-04 | New project scaffolds, v2 database, prompt model and live budget | Scaffolds and database resolved at T0. Owner set the API key and models in `.env` (`gpt-6-luna`, `gpt-image-2.5-sunburst`, 1024x1280, high), observed in T2. Live budget still open. |
 | 2026-10-04 | **Deviation:** frontend stays on the owner's Vite + React scaffold instead of Next.js | Owner decision at T0. The Vite dev server proxies `/api` to NestJS on loopback. Source lives in `src/`, not `app/`. Next.js docs requirement does not apply. |
+| 2026-10-04 | Adopt playground patterns and a manual-versus-automatic prompt baseline; align PRD with Vite scaffold | Owner accepted source-review recommendations. Follow PRD 4.1; preserve ongoing T2 work and existing quality/budget gates. |
 | 2026-10-04 | Docs moved to `v2/PRD_V2.md` and `v2/TODOs_V2.md`, tracked in a docs-only Git repo at `v2/` that ignores `frontend/` and `backend/` | Owner decision at T0 |
 | 2026-10-04 | Claude created local database `genimage_v2` (OS role `mac`, `public` schema) | Owner authorized at T0 |
 | 2026-10-04 | Backend scaffold committed unchanged as a baseline before task work | Routine; keeps task diffs reviewable |
 | 2026-10-04 | No shadcn specialist agent installed; frontend uses `frontend-design-pro` + `shadcn` skill | Verified at T0 |
 | 2026-10-04 | T1a: `ThemeProvider defaultTheme="light"` (scaffold followed the OS theme; PRD says light first; `d` still toggles). Stock `use-mobile.ts` rewritten with `useSyncExternalStore` to pass lint (same 768 px breakpoint). Plain wrapper instead of `SidebarInset` so `header` and `main` are sibling landmarks. | Delegate's routine choices, reviewed by coordinator |
+| 2026-10-04 | T2 prompt call uses `responses.create` + `zodTextFormat` + local zod validation, not `responses.parse` | `parse` drops the request ID and typed errors on failure. Delegate choice, reviewed by coordinator |
+| 2026-10-04 | Spike CLI reads only allowlisted `.env` names; dry run never parses the key line. Live runs need `--live --max-runs`, an exclusive lock and an append-only ledger | Paid-call control; lock added after the independent review finding |
+| 2026-10-04 | Prompt model sees the exact copy as numbered "layout planning only" lines; the server still appends the verbatim copy | Lets it plan hierarchy and warn about language mismatch. Small deviation from PRD §6 wording; revisit if prompts start repeating the copy |
+| 2026-10-04 | Client upload limits use binary units (10 MiB per file, 20 MiB combined) | T3 server limits must match |
 
 ## Evidence and final handoff
 
@@ -248,3 +316,7 @@ Append concise entries here: date, environment/revision, command or review, pass
 - Application implementation, browser behavior, real API integration, implementation safety review and owner output acceptance remain pending.
 - 2026-10-04 T0 (coordinator only; no delegation needed for inspection): scaffolds, instructions, agents/skills, ports, database and reference assets inspected. Baseline checks pass on unchanged scaffolds (frontend typecheck/lint/build; backend build/eslint/jest/e2e — 1 scaffold lint warning). `genimage_v2` created and verified empty. Commits: docs `e88469b`, backend baseline `b82f414`; frontend unchanged at `258c65b`. No paid calls.
 - 2026-10-04 T1a (`frontend-design-pro` + `shadcn` skill; coordinator review): shell and labeled fixture preview built. Frontend typecheck/lint/build pass; browser pass at 390/768/1440 with no overflow or console errors. Frontend commit `47f2275`; screenshots `v2/evidence/t1a/`. T1 partial. No backend changes, no paid calls.
+
+- 2026-10-04: Codex updated the specifications from static review of local `gpt-image-playground` commit `47f6f95`: direct multi-image request, preview/timer/metadata patterns, baseline prompt comparison, and implementation gaps to avoid. Owner-reported smooth operation is separate from this static review. PRD architecture now reflects the previously approved Vite scaffold. No v2 source changes, runtime tests or paid calls performed for this update; existing Claude progress preserved.
+- 2026-10-04 Upload addition (`frontend-design-pro` + `shadcn` skill; coordinator review and browser pass): react-dropzone 20.1.2 + shadcn Attachment selectors for product and inspiration. Frontend typecheck/lint/build pass; Playwright check at 1440/768/390 of selection, replace, remove, corrupt/GIF/oversize rejection, keyboard Enter, object-URL revocation, and no fetch/XHR or console errors. Frontend commit `a82d788`; screenshots `v2/evidence/t1-uploads/`. T1 still partial. No paid calls.
+- 2026-10-04 T2 offline (general-purpose agent + `ali-nestjs`; independent `code-reviewer`; coordinator re-run): OpenAI service, prompt contract, error mapping and capped dry-run-first CLI. Build/tsc/eslint pass (1 old scaffold warning); jest 19 suites / 209 tests; e2e 1/1; dry run READY with no client, no key read and no network (`v2/evidence/t2/dry-run-output.txt`). The review's HIGH finding (non-atomic run cap) was fixed with a lock and retested. Backend commit `70aa942`. **No live OpenAI calls made**; T2 quality gate, model access and cost remain unverified.

@@ -20,7 +20,7 @@ Start with a local, single-operator application. Validate image quality early. A
 | Decision | Scope |
 | --- | --- |
 | Fresh version | The owner archives the current work in `v1/`, creates `v2/frontend/` and `v2/backend/`, and hands the default projects to Claude. Preserve and extend those scaffolds. |
-| Stack | TypeScript, Next.js, Tailwind CSS, shadcn/ui, NestJS, existing local PostgreSQL. npm unless the new scaffolds declare another agreed manager. Drizzle for the small database layer. |
+| Stack | TypeScript, Vite + React (owner-prepared scaffold), Tailwind CSS, shadcn/ui, NestJS, existing local PostgreSQL. npm unless the new scaffolds declare another agreed manager. Drizzle for the small database layer. |
 | AI provider | OpenAI only for v2's first release: a vision-capable text model for prompt preparation and a GPT Image model for image generation. “ChatGPT model” means the OpenAI API, not browser automation of ChatGPT. |
 | Dashboard | OpenAI API dashboard / OpenRouter dashboard as visual direction, implemented with shadcn/ui. Neutral, compact, clear, image-focused. |
 | Generation | Both source images and the prepared prompt go to the image model. Generate the whole advertisement, including requested promotional text. |
@@ -28,7 +28,7 @@ Start with a local, single-operator application. Validate image quality early. A
 | First categories | Perfume and cosmetics remain the initial seller focus. The flow accepts another product or a food-combo poster without category-specific infrastructure. |
 | Languages | Uzbek Latin and Russian UI and poster-copy choices. Prompt instructions may be English; literal poster copy stays in the selected language. |
 | Formats | One Instagram feed format initially: 4:5 portrait. Choose a supported native resolution during the API spike; retain that ratio without stretching. |
-| Local runtime | One Next.js process and one NestJS process. PostgreSQL metadata and backend-local image storage. One generation at a time. |
+| Local runtime | One Vite development process and one NestJS process. PostgreSQL metadata and backend-local image storage. One generation at a time. |
 
 Defaults above are implementation choices for this limited release. Record any necessary deviation in TODOs_V2.md before changing behavior. Paid testing still needs a stated request count and spending bound.
 
@@ -49,6 +49,16 @@ The owner also showed a yellow bicycle-basket inspiration, an EVOS food poster, 
 The reviewed Pinterest collection contains 40 files / 28 distinct images, including prompt slides and duplicates. Use selected artwork references as inspiration choices. Prompt slides are useful research, but should not be presented as finished-post style thumbnails.
 
 Before substantial backend infrastructure, compare actual API output against these concepts. A successful API response with generic artwork is a quality failure worth investigating.
+
+### 4.1 Playground reference and prompt comparison
+
+The owner cloned and reports smooth operation of `gpt-image-playground` at `/Users/mac/Desktop/LearnDEV/gpt-image-playground`. A static source review of commit `47f6f95` found a direct multi-image OpenAI image request, intact output storage, uncropped previews, elapsed-time feedback, and result metadata. The reviewed working tree had a modified package lockfile; no runtime or paid-call verification was performed by Codex. Treat this repository as an implementation reference, not a replacement scaffold or evidence that v2 quality is verified.
+
+Borrow the small direct request pattern from `src/app/api/images/route.ts`, preview/timer ideas from `src/components/image-output.tsx`, and result-metadata ideas from `src/app/page.tsx`. Keep the actual Vite/Base UI/Hugeicons stack; adapt patterns rather than copying Next.js/Radix/Lucide components wholesale. If copying substantial source, retain its MIT copyright/license notice.
+
+During the bounded T2 quality test, compare a successful owner-written prompt against the automatically prepared prompt using identical product/inspiration images, image model, dimensions and quality settings. Save both prompts and all outputs/attempts; record product fidelity, reference adaptation, exact copy and owner preference. Generation is variable, so a single pair is directional evidence, not proof of consistent superiority. The automatic step should demonstrate useful seller assistance. If it produces weaker artwork, revise the prompt template and brief handling before adding stages. Manual prompting is a development baseline, not a new user-facing mode.
+
+Keep server-side file validation, durable generation records, idempotency and previous-result preservation. The reference lacks those planned protections. Its streaming client can swallow provider error events in a parsing catch; do not copy that handling. Partial-image streaming remains deferred: retain status polling for this release. Record returned usage and duration; any cost estimate must identify a verified rate source/date and include both prompt and image calls. Missing usage or unverified rates mean unknown cost, not zero. Do not copy hardcoded pricing as billing truth or add a cost dashboard.
 
 ## 5. Inputs and user journey
 
@@ -74,7 +84,7 @@ No fabricated progress percentage or fake live preview. Keep the selected images
 
 ### 5.3 Result
 
-Show a large, uncropped preview, download button, **Generate another** action, and a collapsed, read-only “Generated prompt” section with Copy. The prompt is an advanced detail, not a mandatory step or editing screen.
+Show a large, uncropped preview, real elapsed time while a request is active, download button, **Generate another** action, and a collapsed, read-only “Generated prompt” section with Copy. The prompt is an advanced detail, not a mandatory step or editing screen.
 
 Download the saved image without a new provider call. Generate another creates a new request with the current form inputs; it makes another paid generation. Inputs can be changed before that action. The previous completed output remains downloadable until a new result succeeds. Surface failures without replacing a successful image with an empty preview.
 
@@ -141,6 +151,10 @@ A simple image grid of a small curated reference set, with clear selected state 
 
 ### 8.4 shadcn implementation
 
+Use `react-dropzone` for the product and inspiration file-selection areas, styled with the existing shadcn tokens. Use the official shadcn `Attachment` component for selected-image previews, filenames, replace/remove actions and upload/error states. Check its compatibility with the actual Base UI preset and installed CLI before adding it; report any incompatibility rather than changing the preset. Attachment presents files; the API client still owns uploading them. Preserve the two distinct image roles and exactly one active inspiration. Client file restrictions supplement the server validation in section 5; they do not replace it. Revoke temporary preview object URLs when files are replaced or components unmount. Provide keyboard-accessible file selection alongside drag-and-drop. Show actual upload states, with fixture states explicitly labeled.
+
+This small frontend addition is authorized alongside the offline T2 spike. Keep its delegate's edits within `frontend/`; the coordinator integrates documentation/checkpoints after delegates finish. It does not close T2's live quality gate or authorize broader dashboard polish before that gate. References: [react-dropzone](https://github.com/react-dropzone/react-dropzone), [shadcn Attachment](https://ui.shadcn.com/docs/components/base/attachment).
+
 Read the scaffold's `components.json` and the installed shadcn skill. Use the actual primitive library, icon set, aliases and semantic tokens. Add only needed components from `@shadcn`; do not rerun initialization over the scaffold or change its preset without owner direction. Prefer Sidebar/Sheet, Button, Field/Input/Textarea, Select or ToggleGroup, Card, Dialog, Alert, Skeleton, Badge, Collapsible and Sonner where available in that version.
 
 Keyboard navigation, visible focus, labeled fields, contrast, error announcements, reduced-motion support and both UI locales are required. Keep creative poster styling in the output and reference imagery; the dashboard chrome remains calm and functional.
@@ -149,13 +163,13 @@ Keyboard navigation, visible focus, labeled fields, contrast, error announcement
 
 ### 9.1 Runtime and storage
 
-Next.js owns the UI and proxies `/api/*` to NestJS. NestJS owns validation, file storage, PostgreSQL and the two OpenAI calls. Run locally on loopback addresses; permit only the intended local frontend origin. No public binding or deployment while authentication is deferred. Same-origin browser requests should be validated for upload/generation mutations to avoid accepting arbitrary website-triggered paid actions.
+Vite + React owns the UI; configure the Vite development server to proxy `/api/*` to NestJS on loopback. Preserve the existing scaffold rather than migrating it to Next.js. NestJS owns validation, file storage, PostgreSQL and the two OpenAI calls. Run locally on loopback addresses; permit only the intended local frontend origin. No public binding or deployment while authentication is deferred. Same-origin browser requests should be validated for upload/generation mutations to avoid accepting arbitrary website-triggered paid actions.
 
 Use one NestJS process with one asynchronous generation task at a time. There is no external queue or worker process. An overlapping new request receives a clear busy response; do not accumulate an in-memory backlog.
 
 Persist each accepted request before responding with its ID. Keep its task running after the HTTP response. Store current state in PostgreSQL and poll it from the browser about every two seconds only while active. The process may lose work on restart: mark nonterminal requests `interrupted` at startup and explain that the upstream outcome may be unknown. Never resume or repeat provider calls automatically. This limitation is intentional for the local first release.
 
-Use a small `assets` table and `generations` table, plus migration metadata. Asset records contain UUID, role, actual MIME/dimensions, relative server-controlled path and timestamp. Generation records contain request UUID, unique idempotency key, normalized input fingerprint, asset IDs, seller input snapshot, prepared prompt, model/settings versions, status, safe error, timestamps and output asset ID. Capture provider request IDs/returned usage when supplied; unknown cost remains unknown. Store secrets only in ignored environment configuration.
+Use a small `assets` table and `generations` table, plus migration metadata. Asset records contain UUID, role, actual MIME/dimensions, relative server-controlled path and timestamp. Generation records contain request UUID, unique idempotency key, normalized input fingerprint, asset IDs, seller input snapshot, prepared prompt, model/settings versions, status, safe error, timestamps, duration and output asset ID. Capture provider request IDs/returned usage when supplied; unknown cost remains unknown. Store secrets only in ignored environment configuration.
 
 Keep images under `v2/backend/.data/`, outside the public/static folder. Resolve files by database UUID, not user paths. Enforce storage-root containment. Write validated files through temporary paths and rename before publishing. Downloads use safe generated filenames. Old upload cleanup can be a documented manual operation later; no lifecycle sweeper or deletion subsystem in this release.
 
@@ -179,7 +193,7 @@ Persist form inputs/current request ID in browser session storage as needed for 
 
 Backend ignored `.env`: `DATABASE_URL`, `OPENAI_API_KEY`, `OPENAI_PROMPT_MODEL`, `OPENAI_IMAGE_MODEL`, `OPENAI_IMAGE_SIZE`, `OPENAI_IMAGE_QUALITY`, `API_HOST`, `API_PORT`, `LOCAL_STORAGE_ROOT`, `OPENAI_TIMEOUT_MS`. Provide a `.env.example` with no real values. Defaults for nonsecret settings may be validated at boot; missing OpenAI settings disable generation while the UI remains usable. Use a dedicated v2 application database/schema supplied by the owner; preserve v1 data and other projects' databases.
 
-Keep a small source layout: backend `assets/`, `generations/`, `openai/`, `database/` and shared config/DTOs. Thin controllers, cohesive services, no generic abstraction layer. Frontend `app/`, generation/inspiration components and one typed API client. Preserve the scaffold's scripts and tests. A root convenience `dev` script and concise README are enough; no monorepo conversion or governance directory.
+Keep a small source layout: backend `assets/`, `generations/`, `openai/`, `database/` and shared config/DTOs. Thin controllers, cohesive services, no generic abstraction layer. Frontend `src/` with existing pages/components, generation/inspiration components and one typed API client. Preserve the scaffold's scripts and tests. A root convenience `dev` script and concise README are enough; no monorepo conversion or governance directory.
 
 ## 10. Observable acceptance criteria
 
