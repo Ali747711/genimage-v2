@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react"
+import { useCallback, useRef, type ReactNode } from "react"
 import { ImageUpload01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { flushSync } from "react-dom"
@@ -8,24 +8,33 @@ import {
   ImageError,
   SelectedImage,
 } from "@/components/create-post/image-attachments"
+import { useLocale } from "@/components/locale-provider"
 import type { ImageSlotControls, UploadState } from "@/hooks/use-image-slot"
+import type { Messages } from "@/lib/i18n"
 import {
   ACCEPTED_IMAGE_TYPES,
-  formatBytes,
   IMAGE_LIMITS,
   peekImageFacts,
   toImageRejection,
   validateImageFile,
 } from "@/lib/image-file"
-import { strings } from "@/lib/strings"
 import { cn } from "@/lib/utils"
-
-const copy = strings.upload
-const REQUIREMENTS = copy.requirements(formatBytes(IMAGE_LIMITS.maxFileBytes))
 
 type DragState = "accept" | "reject" | undefined
 
-function useSlotDropzone(slot: ImageSlotControls, reservedBytes: number) {
+/** Controls handed to a non-upload selection (e.g. a gallery pick). */
+export interface ExternalSelectionControls {
+  /** Opens the file picker; a chosen file replaces the external selection. */
+  openFilePicker: () => void
+  /** Clears the selection and returns focus to the drop area. */
+  remove: () => void
+}
+
+function useSlotDropzone(
+  slot: ImageSlotControls,
+  reservedBytes: number,
+  hasSelection: boolean
+) {
   const { upload, selectUpload, remove, reject, dismissError } = slot
   const replaceRef = useRef<HTMLButtonElement>(null)
 
@@ -40,18 +49,19 @@ function useSlotDropzone(slot: ImageSlotControls, reservedBytes: number) {
     multiple: false,
     // With an image shown, Replace opens the picker; the card stays a drop
     // target but is not itself a button, because it contains buttons.
-    noClick: upload !== null,
-    noKeyboard: upload !== null,
+    noClick: hasSelection,
+    noKeyboard: hasSelection,
     validator,
     onDrop: (accepted: File[], rejections: FileRejection[]) => {
       const rejection = toImageRejection(accepted, rejections)
       if (rejection) return reject(rejection)
       const [file] = accepted
       if (!file) return
-      const hadFocus = document.activeElement === dropzone.rootRef.current
+      // Focus may be on the drop area or on a button inside the selection
+      // that is about to unmount; either way, land on Replace afterwards.
+      const hadFocus =
+        dropzone.rootRef.current?.contains(document.activeElement) ?? false
       flushSync(() => selectUpload(file, peekImageFacts(file)))
-      // The drop area stops being focusable once it holds an image; move
-      // keyboard users to Replace instead of losing focus to the body.
       if (hadFocus) replaceRef.current?.focus()
     },
     onError: () =>
@@ -80,7 +90,11 @@ function useSlotDropzone(slot: ImageSlotControls, reservedBytes: number) {
   return { ...dropzone, dragState, replaceRef, handleRemove, handleDismiss }
 }
 
-function promptText(dragState: DragState, isProcessing: boolean): string {
+function promptText(
+  copy: Messages["upload"],
+  dragState: DragState,
+  isProcessing: boolean
+): string {
   if (dragState === "accept") return copy.dropAccept
   if (dragState === "reject") return copy.dropReject
   return isProcessing ? copy.checking : copy.dragHint
@@ -91,6 +105,7 @@ interface DropPromptProps {
   labelId: string
   hintId: string
   message: string
+  requirements: string
 }
 
 function DropPrompt({
@@ -98,6 +113,7 @@ function DropPrompt({
   labelId,
   hintId,
   message,
+  requirements,
 }: DropPromptProps) {
   return (
     <>
@@ -117,7 +133,7 @@ function DropPrompt({
         id={hintId}
         className="text-[0.625rem] text-muted-foreground tabular-nums"
       >
-        {REQUIREMENTS}
+        {requirements}
       </span>
     </>
   )
@@ -132,6 +148,13 @@ interface ImageDropzoneProps {
   /** Bytes already used by the other image role, for the combined limit. */
   reservedBytes: number
   uploadState?: UploadState
+  /** Shown after a Generate attempt when nothing is selected. */
+  requiredError?: string | null
+  /**
+   * A selected non-upload source (gallery pick). Rendered in place of the
+   * drop prompt; dropping or choosing a file still replaces it.
+   */
+  external?: ((controls: ExternalSelectionControls) => ReactNode) | null
 }
 
 /**
@@ -146,10 +169,27 @@ export function ImageDropzone({
   slot,
   reservedBytes,
   uploadState = "local",
+  requiredError = null,
+  external = null,
 }: ImageDropzoneProps) {
+  const { t, formatBytes } = useLocale()
+  const copy = t.upload
   const { upload, error } = slot
-  const dz = useSlotDropzone(slot, reservedBytes)
-  const ids = { label: `${id}-label`, hint: `${id}-hint`, error: `${id}-error` }
+  const dz = useSlotDropzone(slot, reservedBytes, upload !== null || !!external)
+  const ids = {
+    root: `${id}-drop`,
+    label: `${id}-label`,
+    hint: `${id}-hint`,
+    error: `${id}-error`,
+    required: `${id}-required`,
+  }
+  const describedBy = [
+    ids.hint,
+    error && ids.error,
+    requiredError && ids.required,
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   const status = dz.isProcessing
     ? copy.checking
@@ -160,7 +200,13 @@ export function ImageDropzone({
   return (
     <div className="flex min-w-0 flex-col">
       {/* Backs the native picker only; the drop area is the accessible control. */}
-      <input {...dz.getInputProps({ className: "sr-only" })} aria-hidden />
+      <input
+        {...dz.getInputProps({
+          className: "sr-only",
+          "aria-label": chooseLabel,
+        })}
+        aria-hidden
+      />
 
       {upload ? (
         <div
@@ -178,23 +224,41 @@ export function ImageDropzone({
             onRemove={dz.handleRemove}
           />
         </div>
+      ) : external ? (
+        <div
+          {...dz.getRootProps()}
+          data-drag={dz.dragState}
+          className="rounded-lg data-[drag=accept]:ring-2 data-[drag=accept]:ring-ring/50 data-[drag=reject]:ring-2 data-[drag=reject]:ring-destructive/40"
+        >
+          {external({ openFilePicker: dz.open, remove: dz.handleRemove })}
+        </div>
       ) : (
         <div
-          {...dz.getRootProps({ role: "button" })}
+          {...dz.getRootProps({ role: "button", id: ids.root })}
           aria-labelledby={ids.label}
-          aria-describedby={error ? `${ids.hint} ${ids.error}` : ids.hint}
+          aria-describedby={describedBy}
+          aria-invalid={requiredError ? true : undefined}
           aria-busy={dz.isProcessing || undefined}
           data-drag={dz.dragState}
-          data-invalid={error ? "" : undefined}
-          className="group/drop flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/30 px-4 py-6 text-center transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 data-invalid:border-destructive/50 data-[drag=accept]:border-ring data-[drag=accept]:bg-muted/60 data-[drag=reject]:border-destructive/60 data-[drag=reject]:bg-destructive/5"
+          data-invalid={error || requiredError ? "" : undefined}
+          className="group/drop flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/30 px-4 py-6 text-center transition-colors outline-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 data-invalid:border-destructive/60 data-[drag=accept]:border-ring data-[drag=accept]:bg-muted/60 data-[drag=reject]:border-destructive/60 data-[drag=reject]:bg-destructive/5"
         >
           <DropPrompt
             chooseLabel={chooseLabel}
             labelId={ids.label}
             hintId={ids.hint}
-            message={promptText(dz.dragState, dz.isProcessing)}
+            message={promptText(copy, dz.dragState, dz.isProcessing)}
+            requirements={copy.requirements(
+              formatBytes(IMAGE_LIMITS.maxFileBytes)
+            )}
           />
         </div>
+      )}
+
+      {requiredError && !upload && !external && (
+        <p id={ids.required} className="pt-2 text-xs/relaxed text-destructive">
+          {requiredError}
+        </p>
       )}
 
       {/* Live regions stay mounted so screen readers announce changes. */}

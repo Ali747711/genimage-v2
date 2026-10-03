@@ -174,11 +174,29 @@ export function toImageRejection(
   }
 }
 
-const sizeFormat = new Intl.NumberFormat("en", { maximumFractionDigits: 1 })
+export interface ByteUnits {
+  b: string
+  kb: string
+  mb: string
+}
 
-/** Binary units with the labels people expect ("10 MB" = 10 × 1024²). */
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${sizeFormat.format(bytes / (1024 * 1024))} MB`
+const DEFAULT_UNITS: ByteUnits = { b: "B", kb: "KB", mb: "MB" }
+
+/**
+ * Binary units with the labels people expect ("10 MB" = 10 × 1024²), in the
+ * UI language's unit names and decimal separator.
+ */
+export function formatBytes(
+  bytes: number,
+  units: ByteUnits = DEFAULT_UNITS,
+  numberLocale = "en"
+): string {
+  const format = new Intl.NumberFormat(numberLocale, {
+    maximumFractionDigits: 1,
+  })
+  if (bytes < 1024) return `${format.format(bytes)} ${units.b}`
+  if (bytes < 1024 * 1024) {
+    return `${format.format(Math.round(bytes / 1024))} ${units.kb}`
+  }
+  return `${format.format(bytes / (1024 * 1024))} ${units.mb}`
 }

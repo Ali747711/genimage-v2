@@ -8,6 +8,7 @@ import {
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
+import { useLocale } from "@/components/locale-provider"
 import {
   Attachment,
   AttachmentAction,
@@ -19,14 +20,8 @@ import {
 } from "@/components/ui/attachment"
 import { Badge } from "@/components/ui/badge"
 import type { LocalImage, UploadState } from "@/hooks/use-image-slot"
-import {
-  formatBytes,
-  IMAGE_LIMITS,
-  type ImageRejection,
-} from "@/lib/image-file"
-import { strings } from "@/lib/strings"
-
-const copy = strings.upload
+import type { Messages } from "@/lib/i18n"
+import { IMAGE_LIMITS, type ImageRejection } from "@/lib/image-file"
 
 // "local" maps to Attachment's idle state (dashed border, full opacity), so a
 // browser-only selection never looks like a finished upload ("done").
@@ -37,7 +32,10 @@ const ATTACHMENT_STATE = {
   error: "error",
 } as const satisfies Record<UploadState, string>
 
-function describeImage({ file, facts }: LocalImage): string {
+function describeImage(
+  { file, facts }: LocalImage,
+  formatBytes: (bytes: number) => string
+): string {
   const parts = [facts?.format.toUpperCase(), formatBytes(file.size)]
   if (facts) parts.push(`${facts.width} × ${facts.height}`)
   return parts.filter(Boolean).join(" · ")
@@ -67,6 +65,8 @@ export function SelectedImage({
   onRemove,
 }: SelectedImageProps) {
   const { file, previewUrl, facts } = image
+  const { t, formatBytes } = useLocale()
+  const copy = t.upload
 
   return (
     <Attachment
@@ -103,7 +103,7 @@ export function SelectedImage({
       <AttachmentContent className="flex-[1_1_10rem]">
         <AttachmentTitle title={file.name}>{file.name}</AttachmentTitle>
         <AttachmentDescription className="tabular-nums">
-          {describeImage(image)}
+          {describeImage(image, formatBytes)}
         </AttachmentDescription>
       </AttachmentContent>
 
@@ -112,6 +112,8 @@ export function SelectedImage({
           ref={replaceRef}
           variant="outline"
           size="lg"
+          // ≥44px touch target on phones.
+          className="max-md:h-11"
           aria-label={copy.replaceLabel(file.name)}
           aria-describedby={describedBy}
           onClick={onReplace}
@@ -127,6 +129,8 @@ export function SelectedImage({
         <AttachmentAction
           variant="ghost"
           size="lg"
+          // ≥44px touch target on phones.
+          className="max-md:h-11"
           aria-label={copy.removeLabel(file.name)}
           onClick={onRemove}
         >
@@ -143,7 +147,11 @@ export function SelectedImage({
   )
 }
 
-function rejectionMessage(rejection: ImageRejection): string {
+function rejectionMessage(
+  rejection: ImageRejection,
+  copy: Messages["upload"],
+  formatBytes: (bytes: number) => string
+): string {
   const { errors } = copy
   switch (rejection.code) {
     case "file-invalid-type":
@@ -183,10 +191,11 @@ export function ImageError({
   contentId,
   onDismiss,
 }: ImageErrorProps) {
+  const { t, formatBytes } = useLocale()
+  const copy = t.upload
+  const reason = rejectionMessage(rejection, copy, formatBytes)
   const title = rejection.fileName ?? copy.rejectedFiles(rejection.fileCount)
-  const message = keptCurrent
-    ? `${rejectionMessage(rejection)} ${copy.keptCurrent}`
-    : rejectionMessage(rejection)
+  const message = keptCurrent ? `${reason} ${copy.keptCurrent}` : reason
 
   return (
     <Attachment state="error" className="w-full">

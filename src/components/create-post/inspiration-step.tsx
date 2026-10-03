@@ -1,0 +1,101 @@
+import { useState } from "react"
+import { Album02Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+
+import {
+  FOCUS_IDS,
+  useCreatePost,
+} from "@/components/create-post/create-post-provider"
+import { GallerySelection } from "@/components/create-post/gallery-selection"
+import { ImageDropzone } from "@/components/create-post/image-dropzone"
+import { GalleryDialog } from "@/components/inspiration/gallery-dialog"
+import { useLocale } from "@/components/locale-provider"
+import { Button } from "@/components/ui/button"
+import { FieldSeparator } from "@/components/ui/field"
+import { findGalleryImage } from "@/lib/inspiration-gallery"
+
+// Rendered by ImageDropzone for the "inspiration-image" id prefix.
+const REQUIRED_ID = "inspiration-image-required"
+
+/**
+ * Step 2. Exactly one inspiration: a gallery pick replaces an upload and a
+ * chosen file replaces a gallery pick, both through the same image slot.
+ */
+export function InspirationStep() {
+  const { t } = useLocale()
+  const copy = t.form.inspiration
+  const { inspiration, product, submitAttempted, chooseGalleryInspiration } =
+    useCreatePost()
+  const [dialogOpen, setDialogOpen] = useState(false)
+
+  const { selection, upload } = inspiration
+  const galleryImage =
+    selection?.source === "gallery" ? findGalleryImage(selection.id) : undefined
+  const missing = submitAttempted && !selection
+  const openDialog = () => setDialogOpen(true)
+
+  const galleryButton = (
+    <Button
+      variant="outline"
+      size="lg"
+      className="w-full max-md:h-11"
+      aria-describedby={missing ? REQUIRED_ID : undefined}
+      onClick={openDialog}
+    >
+      <HugeiconsIcon
+        icon={Album02Icon}
+        strokeWidth={2}
+        data-icon="inline-start"
+        aria-hidden
+      />
+      {copy.chooseGallery}
+    </Button>
+  )
+
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {!selection && (
+        <>
+          {galleryButton}
+          {/* Card surface behind the label, so it also matches in dark mode. */}
+          <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+            {copy.or}
+          </FieldSeparator>
+        </>
+      )}
+
+      <ImageDropzone
+        id="inspiration-image"
+        chooseLabel={copy.choose}
+        previewAlt={copy.previewAlt}
+        slot={inspiration}
+        reservedBytes={product.upload?.file.size ?? 0}
+        requiredError={missing ? copy.required : null}
+        external={
+          galleryImage
+            ? ({ openFilePicker, remove }) => (
+                <GallerySelection
+                  image={galleryImage}
+                  changeId={FOCUS_IDS.inspirationChange}
+                  onChange={openDialog}
+                  onUpload={openFilePicker}
+                  onRemove={remove}
+                />
+              )
+            : null
+        }
+      />
+
+      {upload && galleryButton}
+
+      <GalleryDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        activeId={galleryImage?.id ?? null}
+        hasUpload={upload !== null}
+        onUse={chooseGalleryInspiration}
+        focusAfterUseId={FOCUS_IDS.inspirationChange}
+      />
+    </div>
+  )
+}

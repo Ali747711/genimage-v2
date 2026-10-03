@@ -127,6 +127,9 @@
     }
   html {
     @apply font-sans;
+    /* Keeps focused fields and scrolled-to headings clear of the sticky top
+       bar (56px mobile / 48px desktop) so focus is never hidden under it. */
+    scroll-padding-top: 4.5rem;
     }
 }
 
@@ -140,4 +143,15 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Strong, consistent keyboard focus (WCAG 2.4.7). The stock ring (ring at
+ * 30%) is nearly invisible around the near-black primary button. Unlayered on
+ * purpose so it wins over component `outline-none` utilities. Programmatic
+ * focus targets (tabindex="-1", e.g. the result heading) are left alone.
+ */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
 }

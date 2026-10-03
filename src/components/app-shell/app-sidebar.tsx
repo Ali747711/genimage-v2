@@ -1,6 +1,8 @@
-import { AiImageIcon, Plug01Icon } from "@hugeicons/core-free-icons"
+import { AiImageIcon, Plug01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
+import { useCreatePost } from "@/components/create-post/create-post-provider"
+import { useLocale } from "@/components/locale-provider"
 import {
   Sidebar,
   SidebarContent,
@@ -12,20 +14,103 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { HTML_LANG, isLocale, LOCALE_AUTONYMS, LOCALES } from "@/lib/i18n"
 import { pageHref, type PageId } from "@/lib/pages"
-import { strings } from "@/lib/strings"
 
 import { NAV_ITEMS } from "./nav-items"
+
+const LANGUAGE_LABEL_ID = "ui-language-label"
+
+/** OpenAI readiness in words; fixture mode is never shown as "ready". */
+function ReadinessStatus() {
+  const { t } = useLocale()
+  const { generation } = useCreatePost()
+  const [title, detail] =
+    generation.readiness === "not_configured"
+      ? [t.status.notConfigured, t.status.notConfiguredDetail]
+      : generation.mode === "fixture"
+        ? [t.status.previewMode, t.status.previewDetail]
+        : [t.status.ready, t.status.readyDetail]
+
+  return (
+    <div className="flex items-start gap-2 text-xs/relaxed">
+      <HugeiconsIcon
+        icon={Plug01Icon}
+        size={14}
+        strokeWidth={2}
+        aria-hidden
+        className="mt-0.5 shrink-0 text-muted-foreground"
+      />
+      <p className="flex min-w-0 flex-col">
+        <span className="font-medium">{title}</span>
+        <span className="text-muted-foreground">{detail}</span>
+      </p>
+    </div>
+  )
+}
+
+/** UI language only; the poster language is chosen in the form. */
+function LanguageSwitch() {
+  const { t, locale, setLocale } = useLocale()
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span
+        id={LANGUAGE_LABEL_ID}
+        className="text-[0.625rem] font-medium text-muted-foreground"
+      >
+        {t.status.language}
+      </span>
+      <ToggleGroup
+        aria-labelledby={LANGUAGE_LABEL_ID}
+        variant="outline"
+        size="sm"
+        spacing={0}
+        value={[locale]}
+        // Pressing the active language reports an empty array; keep it.
+        onValueChange={(next) => {
+          const chosen = next.find(isLocale)
+          if (chosen) setLocale(chosen)
+        }}
+        className="w-full"
+      >
+        {LOCALES.map((item) => (
+          <ToggleGroupItem
+            key={item}
+            value={item}
+            lang={HTML_LANG[item]}
+            className="flex-1 max-md:h-11 max-md:text-xs"
+          >
+            {item === locale && (
+              <HugeiconsIcon
+                icon={Tick02Icon}
+                strokeWidth={2}
+                data-icon="inline-start"
+                aria-hidden
+              />
+            )}
+            {LOCALE_AUTONYMS[item]}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
+  )
+}
 
 interface AppSidebarProps {
   currentPage: PageId
 }
 
 export function AppSidebar({ currentPage }: AppSidebarProps) {
+  const { t } = useLocale()
   const { setOpenMobile } = useSidebar()
 
   return (
-    <Sidebar>
+    <Sidebar
+      mobileTitle={t.shell.sheetTitle}
+      mobileDescription={t.shell.sheetDescription}
+    >
       <SidebarHeader className="h-12 flex-row items-center gap-2 px-4 max-md:h-14">
         <span className="flex size-6 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <HugeiconsIcon
@@ -36,13 +121,13 @@ export function AppSidebar({ currentPage }: AppSidebarProps) {
           />
         </span>
         <span className="font-heading text-sm font-semibold tracking-tight">
-          {strings.app.name}
+          {t.app.name}
         </span>
       </SidebarHeader>
 
       <SidebarContent>
         <SidebarGroup className="pt-2">
-          <nav aria-label={strings.nav.label}>
+          <nav aria-label={t.shell.navLabel}>
             <SidebarMenu>
               {NAV_ITEMS.map((item) => {
                 const isActive = item.id === currentPage
@@ -62,7 +147,7 @@ export function AppSidebar({ currentPage }: AppSidebarProps) {
                         strokeWidth={2}
                         aria-hidden
                       />
-                      <span>{item.label}</span>
+                      <span>{t.shell[item.labelKey]}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 )
@@ -72,22 +157,9 @@ export function AppSidebar({ currentPage }: AppSidebarProps) {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-sidebar-border px-4 py-3">
-        <div className="flex items-start gap-2 text-xs/relaxed">
-          <HugeiconsIcon
-            icon={Plug01Icon}
-            size={14}
-            strokeWidth={2}
-            aria-hidden
-            className="mt-0.5 shrink-0 text-muted-foreground"
-          />
-          <p className="flex min-w-0 flex-col">
-            <span className="font-medium">{strings.status.mode}</span>
-            <span className="text-muted-foreground">
-              {strings.status.detail}
-            </span>
-          </p>
-        </div>
+      <SidebarFooter className="gap-3 border-t border-sidebar-border px-4 py-3">
+        <ReadinessStatus />
+        <LanguageSwitch />
       </SidebarFooter>
     </Sidebar>
   )
