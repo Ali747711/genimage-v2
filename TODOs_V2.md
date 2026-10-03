@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete; T1a shell and upload-selector checkpoints done; T1 stays partial; T2 offline and live spike checkpoints done (2026-10-04); T2 quality gate awaits owner review
+Status: T0 complete; T1a shell and upload-selector checkpoints done; T1 stays partial; T2 quality gate passed for perfume (owner, 2026-10-04), EVOS concept open; next T1b
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,13 +34,13 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: **T2 partial — paused for owner quality review.** Live spike done (2026-10-04): one automatic run and one manual-baseline run, both completed. **T1 stays partial.**
-- Completed work and evidence: PRD 4.1 playground inspection finished; manual-prompt image-only mode with per-call caps (backend `4ed0f6a`, independent review PASS); live runs `v2/evidence/t2/runs/20261003T204028Z-auto/` and `v2/evidence/t2/runs/20261003T204153Z-manual/` with ledger `v2/evidence/t2/runs/ledger.jsonl`. Details in "T2 live spike" under T2.
-- Repositories / branches / checkpoint references: `v2/backend` `master` at `4ed0f6a`. `v2/frontend` `master` at `a82d788` (unchanged). `v2/` docs `main`: this checkpoint's docs commit follows `c838b26` (get its hash from `git log`).
-- Budget: owner bound ≤2 prompt / ≤3 image calls / ≤$1.50. **Used 1 prompt + 2 image calls (≈$0.12 estimated from returned usage). Remaining 1 prompt + 1 image is reserved for the T5 connected-app run.** Spike ledger caps (`--max-prompt-calls 1 --max-image-calls 2`) are now exhausted. **Any further live call (regeneration, prompt revision test, EVOS) needs a new owner bound first.**
-- Blockers / remaining acceptance checks: (1) **owner review of both outputs** — product fidelity, reference adaptation, exact copy, publishability, and preference auto vs manual (V2-08, PRD 4.1); (2) EVOS/basket inputs not provided; (3) V2-05 still needs the connected browser app (T5). Cache-write token pricing for the prompt model was not checked separately.
-- Running services owned by this session: none. Port 3000 is the owner's `gpt-image-playground` Next.js server (PID 17549, started 04:52) — not ours; leave it. Planned API port 3001, frontend 5173. To restart the frontend: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command containing `npm run dev`, even inside tmux.
-- Next action (fresh session): record the owner's quality feedback under "T2 live spike". If at least one output is acceptable, close the T2 quality items and start **T1b** (finish dashboard) with `frontend-design-pro` + `shadcn`, using the 4.1 preview/metadata notes and replacing gallery pick #6. If neither is acceptable, revise the prompt template/brief handling within scope (backend delegate with `ali-nestjs`) and ask the owner for a new bound before any further live call.
+- Current task / state: **T2 quality gate passed for perfume** (owner review recorded 2026-10-04; automatic prompt preferred). Only the EVOS/basket item stays open (inputs not supplied). **Next task: T1b. T1 stays partial.**
+- Completed work and evidence: live spike runs and ledger in `v2/evidence/t2/runs/`; owner feedback under "T2 live spike"; PRD 4.1 preview/metadata notes under "PRD 4.1 preview/metadata inspection" (T2).
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `4ed0f6a`. `v2/frontend` `master` at `a82d788`. `v2/` docs `main`: this checkpoint's docs commit follows `58ac998` (get its hash from `git log`).
+- Budget: owner bound ≤2 prompt / ≤3 image calls / ≤$1.50. Used 1 prompt + 2 image calls (≈$0.12 estimated). **Remaining 1 prompt + 1 image is reserved for the T5 connected-app run.** Spike caps are exhausted; any other live call needs a new owner bound.
+- Blockers / remaining acceptance checks: EVOS/basket inputs not provided; seller facts in the sample are placeholders (fine for tests, not for a real post); V2-05 needs the connected app (T5); all V2 criteria except the recorded partials remain open.
+- Running services owned by this session: none. Port 3000 is the owner's `gpt-image-playground` Next.js server — not ours; leave it. Planned API port 3001, frontend 5173. To restart the frontend: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command text containing the npm dev-script phrase, even inside tmux or a heredoc.
+- Next action (fresh session): start **T1b** — the remaining unticked T1 items (Instructions & details section, curated gallery + Upload your own, fields/validation, Uzbek Latin/Russian UI, result region and states, labeled fixture flow, browser pass at 390/768/1440). Delegate to `frontend-design-pro` with the `shadcn` skill; frontend files only. Pass the PRD §8 calm dashboard direction, the T1a/upload known limits, the 4.1 preview/metadata notes (server-timestamp timer, compact metadata line, no localStorage history, no cost table, keep the previous success) and the gallery pick #6 replacement. No API connection yet (T3/T4). Then checkpoint: verify, update this file, commit frontend then docs, and stop for a fresh session.
 
 Fresh-session instruction:
 
@@ -180,11 +180,11 @@ Requirements: V2-04, V2-05, V2-08.
 - [x] Configure an actual vision-capable prompt model and the quality-first image model in ignored backend env. Start by evaluating `gpt-image-2.5-sunburst` if available; report unavailable access instead of silently selecting another provider/model.
 - [x] Implement a minimal reusable spike using the two source images, seller inputs and the PRD prompt contract. One prompt call then one image call; append the server-owned literal-copy section (or explicit no-new-text rule) and persist the final prompt as specified in PRD section 6; explicitly disable automatic SDK retries. Keep it small enough to become the production OpenAI service.
 - [x] Read PRD section 4.1 and inspect the local playground's direct multi-image request and preview/metadata patterns. Preserve the active backend delegate's work; integrate only applicable patterns after review. Do not replace the scaffold or add masks, model selectors, batches, browser-storage history or streaming.
-- [ ] Prepare a manual-prompt baseline from the owner's successful playground test and compare it with the automatic prompt using identical inputs/model/settings. Within the existing authorized budget, allocate one prompt-preparation call and two image calls for an initial pair, plus the reserved connected-app run. Record every attempt, prompt, settings, returned usage, duration, output and owner feedback. If the existing budget does not cover this, keep the comparison pending and obtain an adjusted bound before running it. No live calls are authorized by this documentation update.
+- [x] Prepare a manual-prompt baseline from the owner's successful playground test and compare it with the automatic prompt using identical inputs/model/settings. Within the existing authorized budget, allocate one prompt-preparation call and two image calls for an initial pair, plus the reserved connected-app run. Record every attempt, prompt, settings, returned usage, duration, output and owner feedback. If the existing budget does not cover this, keep the comparison pending and obtain an adjusted bound before running it. No live calls are authorized by this documentation update.
 - [x] Before live execution, state sample inputs, the number of prompt/image calls and estimated cost when available; obtain a maximum request count and spending bound. Reserve at least one prompt/image pair within that bound for the connected-app check in T5. Ordinary tests stay offline.
 - [x] With authorization, generate the pink perfume/reference example. Save both inputs, seller facts, prepared prompt, model/settings, actual output, duration and returned usage/request IDs when available.
 - [ ] Evaluate the cosmetic/editorial and EVOS/basket concepts when supplied and within the same authorized bound. The snack reference's colors/brand/copy must not replace seller facts.
-- [ ] Inspect product resemblance, scene coherence, reference adaptation, literal promotional copy and publishability with the owner. Record all attempted samples, including failures and regenerations, rather than only the best output. Record what worked and failed. Model-generated names/claims are failures unless entered by the seller.
+- [x] Inspect product resemblance, scene coherence, reference adaptation, literal promotional copy and publishability with the owner. Record all attempted samples, including failures and regenerations, rather than only the best output. Record what worked and failed. Model-generated names/claims are failures unless entered by the seller.
 
 Evidence: real API outputs and attributable owner quality feedback. If generation fails or is generic, keep the quality gate open and resolve model/prompt/input issues before expanding integration. Continue independent UI work; do not compensate with v1's pipeline.
 
@@ -256,7 +256,17 @@ Evidence: real API outputs and attributable owner quality feedback. If generatio
 - Manual: similar bottle fidelity; minimal props; both copy lines exact, but "Rose Eau de Parfum" wraps onto two lines and a thin divider rule was added (the manual prompt did not require exact line breaks). Reflection placement is more plausible. No image-2 branding.
 - Both are directional evidence from one pair (PRD 4.1); neither shows a clear quality failure. **Owner review is required** for V2-08 and the auto-vs-manual preference.
 
-**Open in T2 (updated after the live spike).** Owner quality review of both outputs and the auto-vs-manual preference; EVOS/basket concept (inputs not supplied; needs a new bound). Resolved this session: model access, real output, PRD 4.1 inspection, manual baseline, owner bound, sample confirmation. Product image is only 360×360, which may limit fidelity. Undici gives up after about 300 s without response headers whatever the timeout; a longer wait needs a custom Agent. Gallery pick #6 (`…6966574421953611…`) has a visible "Prompt:" text overlay, which contradicts T0's exclusion rule; replace it in T1b.
+**Owner quality feedback (2026-10-04, pasted into the coordinating session after reviewing both outputs).**
+- **Both look good enough to publish visually. The owner prefers the automatic result** for this advertisement: the bottle is more prominent, the headline stays on one line, and the flowers make the scene richer. The manual version feels more restrained and luxurious with stronger negative space, but the product is smaller.
+- Product: both keep the bottle's shape, cap, metallic neck and internal tube; no major packaging distortion or invented label.
+- Copy: both render "Rose Eau de Parfum" and "20% chegirma" correctly; the manual version wraps the name onto two lines without changing the wording.
+- Mirror reflections look plausible at normal viewing size; not treated as verified photographic accuracy.
+- The automatic version's roses suggest a rose fragrance, which is fine only if it matches the real product.
+- **Caveat from the owner:** confirm the product name and the 20% discount are real. Coordinator answer: **they are not.** They are placeholders drafted for the spike; the owner confirmed them only for this test. These outputs are quality evidence, not publishable posts for a real product.
+
+**T2 outcome.** The quality gate passes for the perfume/cosmetics concept: the owner accepts the composition and prefers the automatic prompt, so no prompt-template revision is needed before T1b. Generation variability means this one pair is directional, not proof of consistent quality. Still open: the EVOS/basket concept (inputs not supplied; a further live call needs a new bound).
+
+**Open in T2 (updated after owner review).** Only the EVOS/basket concept remains (inputs not supplied; needs a new bound). Owner review and the auto-vs-manual preference are recorded above. Resolved this session: model access, real output, PRD 4.1 inspection, manual baseline, owner bound, sample confirmation. Product image is only 360×360, which may limit fidelity. Undici gives up after about 300 s without response headers whatever the timeout; a longer wait needs a custom Agent. Gallery pick #6 (`…6966574421953611…`) has a visible "Prompt:" text overlay, which contradicts T0's exclusion rule; replace it in T1b.
 
 ## T3 — Implement the minimal NestJS API and local storage
 
@@ -315,7 +325,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 | V2-05 Real finished post | T2, T4, T5 | Pending: isolated spike outputs exist (1024×1280 PNG); the connected browser run in T5 is still required (1 prompt + 1 image reserved). |
 | V2-06 Submission/recovery | T3, T4, T5 | Pending |
 | V2-07 Failures/secrets/files | T3, T4, T5 | Partial: secret-safe OpenAI error mapping unit-tested offline. API, UI and file-path checks pending. |
-| V2-08 Owner quality review | T2, T5 | Pending: two real outputs (auto and manual baseline) ready for owner review; EVOS not evaluated. |
+| V2-08 Owner quality review | T2, T5 | Partial: owner accepted the perfume composition visually and prefers the automatic run `20261003T204028Z-auto` (seller facts were placeholders). EVOS not evaluated (inputs not supplied); owner review of the connected app pending T5. |
 | V2-09 Verification | T5 | Pending |
 
 ## Working baseline and decisions
@@ -343,6 +353,7 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | Client upload limits use binary units (10 MiB per file, 20 MiB combined) | T3 server limits must match |
 | 2026-10-04 | Live bound ≤2 prompt / ≤3 image calls / ≤$1.50; spike uses 1 prompt + 2 image, T5 keeps 1 prompt + 1 image | Owner answer in this session; further live calls need a new bound |
 | 2026-10-04 | Draft seller sample confirmed as is; Codex-written `manual-prompt.txt` accepted as the replacement manual baseline | Owner answers in this session |
+| 2026-10-04 | Owner accepts the perfume composition visually and prefers the automatic prompt; no template revision before T1b | Owner feedback pasted in this session; sample facts remain placeholders |
 | 2026-10-04 | Spike caps count prompt and image attempts separately (`--max-prompt-calls`, `--max-image-calls`), replacing `--max-runs` | Image-only runs would otherwise bypass the cap; reviewed PASS |
 
 ## Evidence and final handoff
@@ -361,3 +372,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04 Upload addition (`frontend-design-pro` + `shadcn` skill; coordinator review and browser pass): react-dropzone 20.1.2 + shadcn Attachment selectors for product and inspiration. Frontend typecheck/lint/build pass; Playwright check at 1440/768/390 of selection, replace, remove, corrupt/GIF/oversize rejection, keyboard Enter, object-URL revocation, and no fetch/XHR or console errors. Frontend commit `a82d788`; screenshots `v2/evidence/t1-uploads/`. T1 still partial. No paid calls.
 - 2026-10-04 T2 offline (general-purpose agent + `ali-nestjs`; independent `code-reviewer`; coordinator re-run): OpenAI service, prompt contract, error mapping and capped dry-run-first CLI. Build/tsc/eslint pass (1 old scaffold warning); jest 19 suites / 209 tests; e2e 1/1; dry run READY with no client, no key read and no network (`v2/evidence/t2/dry-run-output.txt`). The review's HIGH finding (non-atomic run cap) was fixed with a lock and retested. Backend commit `70aa942`. **No live OpenAI calls made**; T2 quality gate, model access and cost remain unverified.
 - 2026-10-04 T2 live spike (general-purpose agent + `ali-nestjs` for the manual mode; independent `code-reviewer` PASS; coordinator re-run and live runs): backend `4ed0f6a`; build/tsc/eslint pass, jest 22 suites / 255 tests, e2e 1/1. Owner bound ≤2/≤3/≤$1.50. Live: auto run `20261003T204028Z-auto` (prompt + image) and manual baseline `20261003T204153Z-manual` (image only), both 1024×1280 PNG, exact copy readable in both; ≈$0.12 estimated from returned usage. Evidence `v2/evidence/t2/runs/`. Owner quality review pending; V2-05 still needs the connected app.
+- 2026-10-04 T2 owner review: both outputs judged visually publishable; automatic run preferred; no product distortion or copy errors reported; seller facts confirmed to be placeholders. Perfume quality gate passed; EVOS concept open. Docs only; no new calls.
