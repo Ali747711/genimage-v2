@@ -1,18 +1,20 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { checkRunCap, countPriorRuns, readLedger } from './spike-ledger';
+import { checkCallCaps, countPriorCalls, readLedger } from './spike-ledger';
 import { acquireRunLock, SpikeLockError } from './spike-lock';
+import type { CallCounts, SpikeMode } from './spike.types';
 
 /**
- * Lock → read ledger → check cap → run, with the lock held until the run ends.
+ * Lock → read ledger → check both call caps → run, with the lock held until the run ends.
  * `start` (which builds the client and makes provider calls) runs only when both
- * the lock and the cap allow it.
+ * the lock and the caps allow it.
  */
 
 export interface CappedRunParams {
   readonly outDir: string;
-  readonly maxRuns: number;
+  readonly caps: CallCounts;
+  readonly mode: SpikeMode;
   readonly runId: string;
   readonly label: string;
   readonly pid: number;
@@ -45,8 +47,8 @@ export async function runCappedLive<T>(
     return { status: 'refused', message: lock.message };
   }
   try {
-    const priorRuns = countPriorRuns(await readLedger(ledgerPath));
-    const cap = checkRunCap(priorRuns, params.maxRuns);
+    const prior = countPriorCalls(await readLedger(ledgerPath));
+    const cap = checkCallCaps(prior, params.caps, params.mode);
     if (!cap.allowed) {
       return { status: 'refused', message: cap.message };
     }

@@ -2,12 +2,16 @@ import { appendFile, readFile } from 'node:fs/promises';
 
 import { z } from 'zod';
 
+import type { CallCounts, SpikeMode } from './spike.types';
+
 /**
  * Append-only JSONL spend ledger. An attempt line is written before each provider call
  * and an outcome line after it, so a crash between them still shows a possibly billed call.
+ * The caps count attempt lines, so every dispatched call counts in every mode.
  */
 
 const CallSchema = z.enum(['prompt', 'image']);
+const ModeSchema = z.enum(['auto', 'manual']);
 
 const SafeErrorSchema = z.object({
   stage: CallSchema,
@@ -35,6 +39,7 @@ const LedgerEntrySchema = z.discriminatedUnion('event', [
     event: z.literal('attempt'),
     ts: z.string(),
     runId: z.string().min(1),
+    mode: ModeSchema,
     call: CallSchema,
     model: z.string(),
   }),
@@ -72,22 +77,35 @@ export function parseLedger(text: string): LedgerEntry[] {
     .map(({ line, lineNumber }) => parseLine(line, lineNumber));
 }
 
-/** One run = one dispatched prompt call; runs that never reached the provider do not count. */
-export function countPriorRuns(entries: readonly LedgerEntry[]): number {
-  const runIds = entries
-    .filter((entry) => entry.event === 'attempt' && entry.call === 'prompt')
-    .map((entry) => entry.runId);
-  return new Set(runIds).size;
+/** Provider calls one run of each mode makes at most. */
+export const PLANNED_CALLS: Readonly<Record<SpikeMode, CallCounts>> = {
+  auto: { prompt: 1, image: 1 },
+  manual: { prompt: 0, image: 1 },
+};
+
+/** Attempt lines per call, across all runs and modes; attempts without an outcome count too. */
+export function countPriorCalls(entries: readonly LedgerEntry[]): CallCounts {
+  const attempts = (call: 'prompt' | 'image'): number =>
+    entries.filter((entry) => entry.event === 'attempt' && entry.call === call)
+      .length;
+  return { prompt: attempts('prompt'), image: attempts('image') };
 }
 
-export function checkRunCap(
-  priorRuns: number,
-  maxRuns: number,
+/** A cap only applies to calls the mode makes: manual runs ignore the prompt cap. */
+export function checkCallCaps(
+  prior: CallCounts,
+  caps: CallCounts,
+  mode: SpikeMode,
 ): { allowed: boolean; message: string } {
-  const allowed = priorRuns < maxRuns;
+  const planned = PLANNED_CALLS[mode];
+  const fits = (call: 'prompt' | 'image'): boolean =>
+    planned[call] === 0 || prior[call] + planned[call] <= caps[call];
+  const allowed = fits('prompt') && fits('image');
+  const counts = `ledger has prompt attempts ${prior.prompt} (cap ${caps.prompt}), image attempts ${prior.image} (cap ${caps.image})`;
+  const needs = `${mode} mode makes ${planned.prompt} prompt + ${planned.image} image call(s)`;
   const message = allowed
-    ? `Run cap: ${priorRuns} prior run(s) in the ledger, cap ${maxRuns}; starting run ${priorRuns + 1}.`
-    : `Run cap reached: ${priorRuns} prior run(s) in the ledger, cap ${maxRuns}. Refusing to start.`;
+    ? `Call caps: ${counts}; ${needs}. Starting.`
+    : `Call cap reached: ${counts}; ${needs}. Refusing to start; no provider call was made.`;
   return { allowed, message };
 }
 

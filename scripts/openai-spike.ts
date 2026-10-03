@@ -1,15 +1,14 @@
 /**
  * T2 OpenAI spike. Default is a dry run (no client, no key, no network, no files).
- * `--live --max-runs N` performs one capped, ledgered run: one prompt call, then at most
- * one image call. Never retries. See scripts/openai-spike/ for the pieces.
+ * `--live --max-prompt-calls P --max-image-calls I` performs one capped, ledgered run.
+ * Auto mode: one prompt call, then at most one image call. `--manual-prompt <file>`:
+ * one image call with the owner's prompt verbatim (PRD §4.1 baseline). Never retries.
+ * See scripts/openai-spike/ for the pieces.
  */
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 
 import { OPENAI_ENV, OPENAI_PUBLIC_ENV_NAMES } from '../src/libs/config';
-import {
-  loadOpenAIConfig,
-  readOpenAISettings,
-} from '../src/libs/openai/openai-config';
+import { loadOpenAIConfig } from '../src/libs/openai/openai-config';
 import { createOpenAIClient } from '../src/openai/openai.client';
 import { OpenAIService } from '../src/openai/openai.service';
 import {
@@ -19,49 +18,43 @@ import {
   SpikeUsageError,
 } from './openai-spike/spike-args';
 import { runCappedLive } from './openai-spike/spike-capped-run';
-import { renderDryRun } from './openai-spike/spike-dry-run';
+import { runDryRun } from './openai-spike/spike-dry-run';
 import { readEnvFile } from './openai-spike/spike-env';
 import { appendLedgerEntry } from './openai-spike/spike-ledger';
 import { executeLiveRun } from './openai-spike/spike-live-run';
+import { loadManualPrompt } from './openai-spike/spike-manual-prompt';
+import { executeManualRun } from './openai-spike/spike-manual-run';
 import { buildRunId, createRunFolder } from './openai-spike/spike-run-folder';
 import { loadSample } from './openai-spike/spike-sample';
+import { renderRunSummary } from './openai-spike/spike-summary';
 import type {
+  LiveRunContext,
+  LiveRunDeps,
+  LiveSpikeArgs,
   LoadedSample,
+  ManualPrompt,
   RunRecord,
-  SpikeArgs,
 } from './openai-spike/spike.types';
 
 function print(text: string): void {
   process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
 }
 
-function dryRun(args: SpikeArgs, sample: LoadedSample): number {
-  // Only non-secret names are read from the env file in a dry run.
-  const settingsResult = readOpenAISettings(
-    readEnvFile(args.envFile, OPENAI_PUBLIC_ENV_NAMES),
-  );
-  const runFolder = join(
-    resolve(args.outDir),
-    buildRunId(new Date(), args.label),
-  );
-  print(renderDryRun({ sample, settingsResult, runFolder, label: args.label }));
-  return settingsResult.settings ? 0 : 1;
+function executeRun(
+  ctx: LiveRunContext,
+  deps: LiveRunDeps,
+  manualPrompt: ManualPrompt | null,
+): Promise<RunRecord> {
+  return manualPrompt
+    ? executeManualRun({ ...ctx, manualPrompt }, deps)
+    : executeLiveRun(ctx, deps);
 }
 
-function summarize(record: RunRecord, dir: string): string {
-  const lines = [
-    `Run ${record.runId}: ${record.status}`,
-    `  prompt call: ${record.promptCall.status} requestId=${record.promptCall.requestId ?? '-'} ${record.promptCall.durationMs ?? '-'} ms`,
-    `  image call:  ${record.imageCall.status} requestId=${record.imageCall.requestId ?? '-'} ${record.imageCall.durationMs ?? '-'} ms`,
-    record.output
-      ? `  output: ${record.output.file} ${record.output.mimeType} ${record.output.width}x${record.output.height} ratio=${record.output.aspectRatio} matchesRequestedSize=${record.output.matchesRequestedSize}`
-      : `  error: ${JSON.stringify(record.promptCall.error ?? record.imageCall.error)}`,
-    `  folder: ${dir}`,
-  ];
-  return lines.join('\n');
-}
-
-async function liveRun(args: SpikeArgs, sample: LoadedSample): Promise<number> {
+async function liveRun(
+  args: LiveSpikeArgs,
+  sample: LoadedSample,
+  manualPrompt: ManualPrompt | null,
+): Promise<number> {
   const env = readEnvFile(args.envFile, [
     ...OPENAI_PUBLIC_ENV_NAMES,
     OPENAI_ENV.API_KEY,
@@ -78,7 +71,8 @@ async function liveRun(args: SpikeArgs, sample: LoadedSample): Promise<number> {
   const outcome = await runCappedLive(
     {
       outDir,
-      maxRuns: args.maxRuns ?? 0,
+      caps: args.caps,
+      mode: manualPrompt ? 'manual' : 'auto',
       runId,
       label: args.label,
       pid: process.pid,
@@ -86,15 +80,14 @@ async function liveRun(args: SpikeArgs, sample: LoadedSample): Promise<number> {
     async (ledgerPath) => {
       const folder = await createRunFolder(outDir, runId);
       const client = createOpenAIClient(apiKey, settings.timeoutMs);
-      const record = await executeLiveRun(
-        { runId, label: args.label, settings, sample },
-        {
-          service: new OpenAIService(config, client),
-          appendLedger: (entry) => appendLedgerEntry(ledgerPath, entry),
-          folder,
-          now: () => new Date(),
-        },
-      );
+      const deps: LiveRunDeps = {
+        service: new OpenAIService(config, client),
+        appendLedger: (entry) => appendLedgerEntry(ledgerPath, entry),
+        folder,
+        now: () => new Date(),
+      };
+      const ctx = { runId, label: args.label, settings, sample };
+      const record = await executeRun(ctx, deps, manualPrompt);
       return { record, dir: folder.dir };
     },
   );
@@ -102,14 +95,23 @@ async function liveRun(args: SpikeArgs, sample: LoadedSample): Promise<number> {
   if (outcome.status === 'refused') {
     return 1;
   }
-  print(summarize(outcome.value.record, outcome.value.dir));
+  print(renderRunSummary(outcome.value.record, outcome.value.dir));
   return outcome.value.record.status === 'completed' ? 0 : 1;
 }
 
 async function main(argv: readonly string[]): Promise<number> {
   const args = parseSpikeArgs(argv);
   const sample = await loadSample(args.samplePath);
-  return args.live ? liveRun(args, sample) : dryRun(args, sample);
+  // Validated before any lock or ledger line, so a bad prompt file never counts as an attempt.
+  const manualPrompt = args.manualPromptPath
+    ? await loadManualPrompt(args.manualPromptPath)
+    : null;
+  if (args.live) {
+    return liveRun(args, sample, manualPrompt);
+  }
+  const dry = runDryRun(args, sample, manualPrompt);
+  print(dry.text);
+  return dry.exitCode;
 }
 
 main(process.argv.slice(2)).then(

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { runCappedLive } from './spike-capped-run';
+import type { CallCounts, SpikeMode } from './spike.types';
 
 async function tempOutDir(): Promise<string> {
   return mkdtemp(join(tmpdir(), 'spike-capped-'));
@@ -15,16 +16,29 @@ async function exists(path: string): Promise<boolean> {
   );
 }
 
-const params = (outDir: string, maxRuns = 2) => ({
+const params = (
+  outDir: string,
+  caps: CallCounts = { prompt: 2, image: 2 },
+  mode: SpikeMode = 'auto',
+) => ({
   outDir,
-  maxRuns,
+  caps,
+  mode,
   runId: '20261004T100000Z-pink',
   label: 'pink',
   pid: 4242,
 });
 
-const priorRunLine = (runId: string): string =>
-  `${JSON.stringify({ event: 'attempt', ts: '2026-10-04T09:00:00.000Z', runId, call: 'prompt', model: 'm' })}\n`;
+const attemptLine = (
+  runId: string,
+  call: 'prompt' | 'image',
+  mode: SpikeMode = 'auto',
+): string =>
+  `${JSON.stringify({ event: 'attempt', ts: '2026-10-04T09:00:00.000Z', runId, mode, call, model: 'm' })}\n`;
+
+/** A completed auto run: one prompt attempt and one image attempt. */
+const autoRunLines = (runId: string): string =>
+  attemptLine(runId, 'prompt') + attemptLine(runId, 'image');
 
 describe('runCappedLive', () => {
   it('runs once under the lock and releases it after success', async () => {
@@ -67,36 +81,90 @@ describe('runCappedLive', () => {
     const firstHolds = new Promise<void>((resolve) => {
       finishFirst = resolve;
     });
-    const first = runCappedLive(params(outDir, 5), () =>
+    const first = runCappedLive(params(outDir, { prompt: 5, image: 5 }), () =>
       firstHolds.then(() => 'first'),
     );
     await new Promise((resolve) => setTimeout(resolve, 20));
     const secondStart = jest.fn(() => Promise.resolve('second'));
-    const second = await runCappedLive(params(outDir, 5), secondStart);
+    const second = await runCappedLive(
+      params(outDir, { prompt: 5, image: 5 }, 'manual'),
+      secondStart,
+    );
     finishFirst();
     expect(second.status).toBe('refused');
     expect(secondStart).not.toHaveBeenCalled();
     expect(await first).toMatchObject({ status: 'ran', value: 'first' });
   });
 
-  it('keeps the cap: refuses at the limit and releases the lock', async () => {
+  it('keeps the cap: refuses auto at the prompt cap and releases the lock', async () => {
     const outDir = await tempOutDir();
     await writeFile(
       join(outDir, 'ledger.jsonl'),
-      priorRunLine('r1') + priorRunLine('r2'),
+      autoRunLines('r1') + autoRunLines('r2'),
     );
     const start = jest.fn(() => Promise.resolve('ran'));
-    const outcome = await runCappedLive(params(outDir, 2), start);
+    const outcome = await runCappedLive(
+      params(outDir, { prompt: 2, image: 3 }),
+      start,
+    );
     expect(outcome).toMatchObject({ status: 'refused' });
-    expect(outcome.message).toMatch(/Run cap reached: 2 prior/);
+    expect(outcome.message).toMatch(/Call cap reached/);
+    expect(outcome.message).toContain('prompt attempts 2 (cap 2)');
+    expect(outcome.message).toContain('image attempts 2 (cap 3)');
     expect(start).not.toHaveBeenCalled();
     expect(await exists(join(outDir, 'ledger.lock'))).toBe(false);
   });
 
-  it('runs below the cap', async () => {
+  it('refuses auto when only the image cap is reached', async () => {
     const outDir = await tempOutDir();
-    await writeFile(join(outDir, 'ledger.jsonl'), priorRunLine('r1'));
-    const outcome = await runCappedLive(params(outDir, 2), () =>
+    await writeFile(
+      join(outDir, 'ledger.jsonl'),
+      autoRunLines('r1') + attemptLine('m1', 'image', 'manual'),
+    );
+    const start = jest.fn(() => Promise.resolve('ran'));
+    const outcome = await runCappedLive(
+      params(outDir, { prompt: 3, image: 2 }),
+      start,
+    );
+    expect(outcome.status).toBe('refused');
+    expect(outcome.message).toContain('image attempts 2 (cap 2)');
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('counts manual runs as image attempts and refuses a manual run at the image cap', async () => {
+    const outDir = await tempOutDir();
+    await writeFile(
+      join(outDir, 'ledger.jsonl'),
+      attemptLine('m1', 'image', 'manual') +
+        attemptLine('m2', 'image', 'manual'),
+    );
+    const start = jest.fn(() => Promise.resolve('ran'));
+    const outcome = await runCappedLive(
+      params(outDir, { prompt: 5, image: 2 }, 'manual'),
+      start,
+    );
+    expect(outcome.status).toBe('refused');
+    expect(outcome.message).toContain('prompt attempts 0 (cap 5)');
+    expect(outcome.message).toContain('image attempts 2 (cap 2)');
+    expect(start).not.toHaveBeenCalled();
+    expect(await exists(join(outDir, 'ledger.lock'))).toBe(false);
+  });
+
+  it('ignores the prompt cap for a manual run', async () => {
+    const outDir = await tempOutDir();
+    await writeFile(join(outDir, 'ledger.jsonl'), autoRunLines('r1'));
+    const outcome = await runCappedLive(
+      params(outDir, { prompt: 1, image: 2 }, 'manual'),
+      () => Promise.resolve('ran'),
+    );
+    expect(outcome).toMatchObject({ status: 'ran', value: 'ran' });
+    expect(outcome.message).toContain('prompt attempts 1 (cap 1)');
+  });
+
+  it('runs below both caps', async () => {
+    const outDir = await tempOutDir();
+    await writeFile(join(outDir, 'ledger.jsonl'), autoRunLines('r1'));
+    const outcome = await runCappedLive(params(outDir), () =>
       Promise.resolve('ran'),
     );
     expect(outcome).toMatchObject({ status: 'ran', value: 'ran' });

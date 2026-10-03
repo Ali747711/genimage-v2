@@ -1,31 +1,16 @@
-import { inspectInputImage } from '../../src/libs/image/image-inspection';
 import { OpenAICallError } from '../../src/libs/openai/errors/openai-call.error';
-import { loadOpenAIConfig } from '../../src/libs/openai/openai-config';
 import { buildSettingsSnapshot } from '../../src/libs/openai/openai-requests';
 import { assembleFinalPrompt } from '../../src/libs/openai/prompt-contract';
-import type {
-  GenerateImageParams,
-  GenerateImageResult,
-  OpenAISettings,
-  PreparePromptResult,
-} from '../../src/libs/types/openai.types';
-import { makeInputImages, makePng } from '../../test/helpers/test-images';
-import type { LedgerEntry } from './spike-ledger';
-import { executeLiveRun, type LiveRunDeps } from './spike-live-run';
-import type { LoadedSample, RunFolderWriter } from './spike.types';
-
-const settings = loadOpenAIConfig({
-  OPENAI_API_KEY: 'sk-test',
-  OPENAI_PROMPT_MODEL: 'gpt-6-luna',
-  OPENAI_IMAGE_MODEL: 'gpt-image-2.5-sunburst',
-}).settings as OpenAISettings;
-
-const seller = {
-  productName: 'Rose Eau de Parfum',
-  exactText: 'Rose Eau de Parfum\n20% chegirma',
-  creativeInstructions: 'Mirror concept',
-  posterLanguage: 'uz' as const,
-};
+import type { PreparePromptResult } from '../../src/libs/types/openai.types';
+import { executeLiveRun } from './spike-live-run';
+import {
+  before,
+  harness,
+  imageResult,
+  sample,
+  seller,
+  settings,
+} from './spike-test-harness';
 
 const promptResult: PreparePromptResult = {
   prepared: {
@@ -40,100 +25,6 @@ const promptResult: PreparePromptResult = {
   usage: null,
   durationMs: 1200,
 };
-
-async function sample(): Promise<LoadedSample> {
-  const { product, inspiration } = await makeInputImages();
-  return {
-    samplePath: '/tmp/sample.json',
-    seller,
-    product: {
-      path: '/tmp/p.png',
-      input: product,
-      inspection: await inspectInputImage(product.bytes),
-    },
-    inspiration: {
-      path: '/tmp/i.jpg',
-      input: inspiration,
-      inspection: await inspectInputImage(inspiration.bytes),
-    },
-  };
-}
-
-async function imageResult(): Promise<GenerateImageResult> {
-  const bytes = await makePng({ width: 32, height: 40 });
-  return {
-    image: {
-      bytes,
-      format: 'png',
-      mimeType: 'image/png',
-      width: 32,
-      height: 40,
-      hasAlpha: false,
-      isOpaque: true,
-    },
-    model: 'gpt-image-2.5-sunburst',
-    requestedSize: '1024x1280',
-    requestedFormat: 'png',
-    quality: 'high',
-    aspectRatio: 0.8,
-    matchesRequestedSize: false,
-    matchesRequestedFormat: true,
-    requestId: 'req_i',
-    usage: null,
-    durationMs: 30_000,
-  };
-}
-
-function harness(
-  preparePrompt: () => Promise<PreparePromptResult>,
-  generateImage: (params: GenerateImageParams) => Promise<GenerateImageResult>,
-) {
-  const events: string[] = [];
-  const files = new Map<string, unknown>();
-  const ledger: LedgerEntry[] = [];
-  const folder: RunFolderWriter = {
-    dir: '/tmp/runs/r1',
-    writeJson: (name, value) => {
-      events.push(`write:${name}`);
-      files.set(name, value);
-      return Promise.resolve();
-    },
-    writeText: (name, text) => {
-      events.push(`write:${name}`);
-      files.set(name, text);
-      return Promise.resolve();
-    },
-    writeBytes: (name, bytes) => {
-      events.push(`write:${name}`);
-      files.set(name, bytes);
-      return Promise.resolve();
-    },
-  };
-  const generate = jest.fn((params: GenerateImageParams) => {
-    events.push('call:image');
-    return generateImage(params);
-  });
-  const deps: LiveRunDeps = {
-    service: {
-      preparePrompt: () => {
-        events.push('call:prompt');
-        return preparePrompt();
-      },
-      generateImage: generate,
-    },
-    appendLedger: (entry) => {
-      events.push(`ledger:${entry.event}:${entry.call}`);
-      ledger.push(entry);
-      return Promise.resolve();
-    },
-    folder,
-    now: () => new Date('2026-10-04T10:00:00.000Z'),
-  };
-  return { deps, events, files, ledger, generate };
-}
-
-const before = (events: string[], a: string, b: string): boolean =>
-  events.indexOf(a) >= 0 && events.indexOf(a) < events.indexOf(b);
 
 describe('executeLiveRun', () => {
   it('logs each attempt before its call and saves the final prompt before the image call', async () => {
@@ -173,7 +64,12 @@ describe('executeLiveRun', () => {
     expect(h.files.has('product.png')).toBe(true);
     expect(h.files.has('inspiration.jpg')).toBe(true);
     expect(h.files.get('output.png')).toBe(image.image.bytes);
+    expect(h.ledger.filter((e) => e.event === 'attempt')).toEqual([
+      expect.objectContaining({ mode: 'auto', call: 'prompt' }),
+      expect.objectContaining({ mode: 'auto', call: 'image' }),
+    ]);
     expect(record).toMatchObject({
+      mode: 'auto',
       status: 'completed',
       promptCall: { status: 'success', requestId: 'req_p', durationMs: 1200 },
       imageCall: { status: 'success', requestId: 'req_i', durationMs: 30_000 },

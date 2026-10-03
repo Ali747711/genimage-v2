@@ -1,54 +1,29 @@
-import { toOpenAICallError } from '../../src/libs/openai/error-mapping';
-import { buildSettingsSnapshot } from '../../src/libs/openai/openai-requests';
 import {
   assembleFinalPrompt,
   PROMPT_TEMPLATE_VERSION,
 } from '../../src/libs/openai/prompt-contract';
-import type { SupportedImageFormat } from '../../src/libs/types/image.types';
+import type { PreparePromptResult } from '../../src/libs/types/openai.types';
+import {
+  type CallSpec,
+  imageSpec,
+  notCalled,
+  runCall,
+  writeInputs,
+  writeOutput,
+} from './spike-run-steps';
 import type {
-  GenerateImageResult,
-  OpenAISettings,
-  OpenAIStage,
-  PreparePromptResult,
-} from '../../src/libs/types/openai.types';
-import type { OpenAIService } from '../../src/openai/openai.service';
-import type { LedgerEntry } from './spike-ledger';
-import type {
+  AutoRunRecord,
   CallRecord,
-  LoadedSample,
+  LiveRunContext,
+  LiveRunDeps,
   OutputRecord,
   RunFolderWriter,
-  RunRecord,
 } from './spike.types';
 
 /**
- * One live run: at most one prompt call, then at most one image call. Each call is
- * preceded by a ledger attempt line; the final prompt is on disk before the image call.
+ * One auto-mode live run: at most one prompt call, then at most one image call. Each call
+ * is preceded by a ledger attempt line; the final prompt is on disk before the image call.
  */
-
-export interface LiveRunContext {
-  readonly runId: string;
-  readonly label: string;
-  readonly settings: OpenAISettings;
-  readonly sample: LoadedSample;
-}
-
-export interface LiveRunDeps {
-  readonly service: Pick<OpenAIService, 'preparePrompt' | 'generateImage'>;
-  readonly appendLedger: (entry: LedgerEntry) => Promise<void>;
-  readonly folder: RunFolderWriter;
-  readonly now: () => Date;
-}
-
-type CallResult<T> =
-  | { readonly ok: true; readonly value: T; readonly record: CallRecord }
-  | { readonly ok: false; readonly record: CallRecord };
-
-interface CallSpec<T> {
-  readonly call: OpenAIStage;
-  readonly model: string;
-  readonly invoke: () => Promise<T>;
-}
 
 interface Finish {
   readonly startedAt: string;
@@ -58,129 +33,15 @@ interface Finish {
   readonly output: OutputRecord | null;
 }
 
-const EXTENSION: Readonly<Record<SupportedImageFormat, string>> = {
-  jpeg: 'jpg',
-  png: 'png',
-  webp: 'webp',
-};
-
-async function writeInputs(ctx: LiveRunContext, folder: RunFolderWriter) {
-  const { product, inspiration, seller } = ctx.sample;
-  await folder.writeBytes(
-    `product.${EXTENSION[product.inspection.format]}`,
-    product.input.bytes,
-  );
-  await folder.writeBytes(
-    `inspiration.${EXTENSION[inspiration.inspection.format]}`,
-    inspiration.input.bytes,
-  );
-  await folder.writeJson('seller-input.json', seller);
-  await folder.writeJson('settings.json', buildSettingsSnapshot(ctx.settings));
-}
-
-function outcomeEntry(
-  ctx: LiveRunContext,
-  call: OpenAIStage,
-  record: CallRecord,
-  ts: string,
-): LedgerEntry {
-  return {
-    event: 'outcome',
-    ts,
-    runId: ctx.runId,
-    call,
-    status: record.status === 'success' ? 'success' : 'failure',
-    requestId: record.requestId,
-    durationMs: record.durationMs,
-    usage: record.usage,
-    error: record.error,
-  };
-}
-
-function failureRecord(
-  spec: CallSpec<unknown>,
-  error: unknown,
-  durationMs: number,
-): CallRecord {
-  const safe = toOpenAICallError(error, spec.call).toSafeJSON();
-  return {
-    status: 'failure',
-    model: spec.model,
-    requestId: safe.requestId,
-    durationMs,
-    usage: null,
-    error: safe,
-  };
-}
-
-async function runCall<
-  T extends { requestId: string | null; usage: unknown; durationMs: number },
->(
-  spec: CallSpec<T>,
-  ctx: LiveRunContext,
-  deps: LiveRunDeps,
-): Promise<CallResult<T>> {
-  await deps.appendLedger({
-    event: 'attempt',
-    ts: deps.now().toISOString(),
-    runId: ctx.runId,
-    call: spec.call,
-    model: spec.model,
-  });
-  const startedAt = Date.now();
-  const result: CallResult<T> = await spec.invoke().then(
-    (value) => ({
-      ok: true as const,
-      value,
-      record: {
-        status: 'success' as const,
-        model: spec.model,
-        requestId: value.requestId,
-        durationMs: value.durationMs,
-        usage: value.usage,
-        error: null,
-      },
-    }),
-    (error: unknown) => ({
-      ok: false as const,
-      record: failureRecord(spec, error, Date.now() - startedAt),
-    }),
-  );
-  const ts = deps.now().toISOString();
-  await deps.appendLedger(outcomeEntry(ctx, spec.call, result.record, ts));
-  return result;
-}
-
-async function writeOutput(
-  folder: RunFolderWriter,
-  result: GenerateImageResult,
-): Promise<OutputRecord> {
-  const { image } = result;
-  const file = `output.${EXTENSION[image.format]}`;
-  await folder.writeBytes(file, image.bytes);
-  return {
-    file,
-    mimeType: image.mimeType,
-    width: image.width,
-    height: image.height,
-    aspectRatio: result.aspectRatio,
-    requestedSize: result.requestedSize,
-    matchesRequestedSize: result.matchesRequestedSize,
-    matchesRequestedFormat: result.matchesRequestedFormat,
-    hasAlpha: image.hasAlpha,
-    isOpaque: image.isOpaque,
-    byteLength: image.bytes.length,
-  };
-}
-
 async function finish(
   ctx: LiveRunContext,
   deps: LiveRunDeps,
   state: Finish,
-): Promise<RunRecord> {
-  const record: RunRecord = {
+): Promise<AutoRunRecord> {
+  const record: AutoRunRecord = {
     runId: ctx.runId,
     label: ctx.label,
+    mode: 'auto',
     status: state.output ? 'completed' : 'failed',
     startedAt: state.startedAt,
     finishedAt: deps.now().toISOString(),
@@ -195,17 +56,6 @@ async function finish(
   return record;
 }
 
-function skipped(model: string): CallRecord {
-  return {
-    status: 'skipped',
-    model,
-    requestId: null,
-    durationMs: null,
-    usage: null,
-    error: null,
-  };
-}
-
 function promptSpec(
   ctx: LiveRunContext,
   deps: LiveRunDeps,
@@ -213,30 +63,13 @@ function promptSpec(
   const { sample } = ctx;
   return {
     call: 'prompt',
+    mode: 'auto',
     model: ctx.settings.promptModel,
     invoke: () =>
       deps.service.preparePrompt({
         productImage: sample.product.input,
         inspirationImage: sample.inspiration.input,
         seller: sample.seller,
-      }),
-  };
-}
-
-function imageSpec(
-  ctx: LiveRunContext,
-  deps: LiveRunDeps,
-  finalPrompt: string,
-): CallSpec<GenerateImageResult> {
-  const { sample } = ctx;
-  return {
-    call: 'image',
-    model: ctx.settings.imageModel,
-    invoke: () =>
-      deps.service.generateImage({
-        productImage: sample.product.input,
-        inspirationImage: sample.inspiration.input,
-        finalPrompt,
       }),
   };
 }
@@ -266,21 +99,25 @@ async function persistPrompt(
 export async function executeLiveRun(
   ctx: LiveRunContext,
   deps: LiveRunDeps,
-): Promise<RunRecord> {
+): Promise<AutoRunRecord> {
   const startedAt = deps.now().toISOString();
   await writeInputs(ctx, deps.folder);
-  const prompt = await runCall(promptSpec(ctx, deps), ctx, deps);
+  const prompt = await runCall(promptSpec(ctx, deps), ctx.runId, deps);
   if (!prompt.ok) {
     return finish(ctx, deps, {
       startedAt,
       promptCall: prompt.record,
-      imageCall: skipped(ctx.settings.imageModel),
+      imageCall: notCalled('skipped', ctx.settings.imageModel),
       prepared: null,
       output: null,
     });
   }
   const finalPrompt = await persistPrompt(ctx, deps.folder, prompt.value);
-  const image = await runCall(imageSpec(ctx, deps, finalPrompt), ctx, deps);
+  const image = await runCall(
+    imageSpec(ctx, deps, 'auto', finalPrompt),
+    ctx.runId,
+    deps,
+  );
   const output = image.ok ? await writeOutput(deps.folder, image.value) : null;
   return finish(ctx, deps, {
     startedAt,
