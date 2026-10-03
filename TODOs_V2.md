@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: planned; awaiting owner-prepared `genImage/v2/frontend/` and `genImage/v2/backend/`
+Status: T0 complete (2026-10-04); next is the T1 initial shell
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Next.js + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,12 +34,12 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: not started.
-- Completed work and evidence: specification prepared; implementation pending.
-- Repositories / branches / checkpoint references: pending T0; use Git log for the latest local commit.
-- Blockers / remaining acceptance checks: see completion matrix and configuration requirements.
-- Running services owned by this session: none recorded.
-- Next action: T0, inspect owner-prepared v2 projects and required agents/skills.
+- Current task / state: T0 complete (2026-10-04). T1 not started.
+- Completed work and evidence: scaffolds inspected and baseline checks pass (see T0 evidence). Docs moved into `v2/`. Database `genimage_v2` created and empty. Gallery selection recorded. No app code written yet.
+- Repositories / branches / checkpoint references: three separate repos — `v2/` (docs only, `main`), `v2/frontend` (`master`), `v2/backend` (`master`). Use `git log` in each for the latest checkpoint.
+- Blockers / remaining acceptance checks: OpenAI key, prompt model and live budget are needed before T2 live calls. EVOS/basket inputs not provided. All V2 criteria remain open.
+- Running services owned by this session: none.
+- Next action: T1 initial shell only — delegate to `frontend-design-pro` (load `shadcn` skill): sidebar shell, Create post / Inspiration nav, mobile Sheet, labeled fixture preview. Then checkpoint and stop before T2.
 
 Fresh-session instruction:
 
@@ -49,14 +49,64 @@ Fresh-session instruction:
 
 Requirements: V2-01.
 
-- [ ] Confirm both v2 projects exist. Record cwd, Git boundaries/branches/changes and ownership; do not assume v1's repositories or scripts apply.
-- [ ] Read applicable instructions, package files, lockfiles and frontend components.json. Record Node/npm versions and actual shadcn preset, primitives, icons, aliases and fonts.
-- [ ] Check local ports and relevant running services before starting new ones; avoid disrupting another session.
-- [ ] Confirm an explicitly supplied v2 database/schema and storage root. Do not infer credentials, reuse v1's database, copy v1 .env, or inspect backend/keys.md.
-- [ ] Confirm reference assets are available. Select 6–8 distinct artwork examples; include the owner's pink perfume and bicycle-basket quality targets where provided. Preserve originals and skip duplicate/prompt-only gallery thumbnails.
-- [ ] Establish a short implementation sequence and record the current configuration/quality blockers.
+- [x] Confirm both v2 projects exist. Record cwd, Git boundaries/branches/changes and ownership; do not assume v1's repositories or scripts apply.
+- [x] Read applicable instructions, package files, lockfiles and frontend components.json. Record Node/npm versions and actual shadcn preset, primitives, icons, aliases and fonts.
+- [x] Check local ports and relevant running services before starting new ones; avoid disrupting another session.
+- [x] Confirm an explicitly supplied v2 database/schema and storage root. Do not infer credentials, reuse v1's database, copy v1 .env, or inspect backend/keys.md.
+- [x] Confirm reference assets are available. Select 6–8 distinct artwork examples; include the owner's pink perfume and bicycle-basket quality targets where provided. Preserve originals and skip duplicate/prompt-only gallery thumbnails.
+- [x] Establish a short implementation sequence and record the current configuration/quality blockers.
 
 Evidence: inspected paths/configuration and a written working baseline. Database access stays pending until an explicit connection is provided.
+
+### T0 findings (2026-10-04)
+
+**Repositories.** `genImage/` is not a Git repo. Identity for all three repos: global `Ali747711 <126062847+Ali747711@users.noreply.github.com>`. No remotes.
+
+| Repo | Branch | State at T0 |
+| --- | --- | --- |
+| `v2/` (docs only; ignores `frontend/`, `backend/`) | `main` | Created at T0 with owner approval. `e88469b` adds the unchanged spec docs. |
+| `v2/frontend` | `master` | Owner commit `258c65b feat: initial commit`; clean. |
+| `v2/backend` | `master` | Had no commits. Owner scaffold committed unchanged as `b82f414 chore: add NestJS scaffold baseline`. |
+
+**Toolchain.** Node v22.23.2, npm 10.9.8. npm lockfiles in both projects.
+
+**Frontend (actual scaffold).** Vite 8.3.2 + React 19.3.0 + TypeScript 6.0.3, Tailwind 4.3.3, `shadcn` 4.21.1. `components.json`: style `base-mira`, baseColor `neutral`, CSS variables, `rsc: false`, icon library `hugeicons` (`@hugeicons/react`, `@hugeicons/core-free-icons`), primitives `@base-ui/react` 1.8.0. Aliases `@/components`, `@/components/ui`, `@/lib`, `@/lib/utils`, `@/hooks`. Fonts: Outfit Variable (`--font-sans`), Space Grotesk Variable (`--font-heading`). Installed UI: `button` only, plus `theme-provider` (press `d` toggles dark). Scripts: `dev`, `build` (`tsc -b && vite build`), `lint`, `typecheck`, `format`, `preview`. No tests.
+
+**Backend (actual scaffold).** NestJS 11.2.7 default starter, TypeScript 5.9.3, Jest 30 unit + e2e configs, Express platform. Listens on `process.env.PORT ?? 3000`. Note: `npm run lint` uses `--fix` and edits files; checks run `npx eslint "{src,apps,libs,test}/**/*.ts"` instead.
+
+**Instructions.** No AGENTS.md/CLAUDE.md in `v2/` or its projects. User-global `~/.claude/CLAUDE.md` and `AGENTS.md` apply. v1's instruction files were not used.
+
+**Agents and skills (verified).**
+- `frontend-design-pro`: user agent at `~/.claude/agents/frontend-design-pro.md`, `model: opus` (not Fable). Not an ancestor-directory agent.
+- `shadcn` skill: `~/.claude/skills/shadcn/SKILL.md`. **No separate shadcn specialist agent is installed** (no such agent type; the skill's `agents/openai.yml` is display metadata only). Frontend work will use `frontend-design-pro` with the `shadcn` skill.
+- `ali-nestjs` skill (actual lowercase name): `~/.claude/skills/ali-nestjs/SKILL.md`. Backend delegate: `general-purpose` agent instructed to load `ali-nestjs`.
+
+**Ports and services.** Only Postgres 18.6 is listening (`127.0.0.1:5432`, `[::1]:5432`). Ports 3000, 3001, 5173 free. No genImage dev servers running. Planned: frontend `127.0.0.1:5173`, API `127.0.0.1:3001`.
+
+**Database and storage.** Owner authorized creating `genimage_v2` (2026-10-04). Created on local Postgres with OS role `mac`; `public` schema empty. v1 data and other databases untouched. `v2/backend/.env` (Git-ignored) holds `DATABASE_URL`, `API_HOST`, `API_PORT`, `LOCAL_STORAGE_ROOT` and commented OpenAI placeholders. Storage root `v2/backend/.data/`; add it to backend `.gitignore` before anything writes there.
+
+**Reference assets.** Owner targets in `genImage/`: pink perfume input `ChatGPT Image Oct 4, 2026, 02_57_50 AM.png` (360×360 PNG, alpha) and result `Radiant Pink Perfume Editorial.png` (1122×1402, ≈4:5). **Bicycle-basket inspiration, EVOS poster and green basket ad were not found** under `genImage/` (depth 3) — not provided yet.
+
+Selected 8 distinct gallery images (originals stay in `genImage/inspiration/`; copy in T1). Each was checked visually for prompt overlays:
+
+| # | Source | Concept |
+| --- | --- | --- |
+| 1 | `Radiant Pink Perfume Editorial.png` (owner) | Perfume in hand, roses, glass, pink editorial light |
+| 2 | `…43347215161592532…jpg` | Beauty selection, tilted products, hand-drawn marks |
+| 3 | `…30751209955249755…jpg` | Pink tonal scene, product in sculptural oval mirror |
+| 4 | `…3307399722825592…jpg` | Diagonal hero bottle, vertical stripe, compact offer |
+| 5 | `…18999629675588080…jpg` | Angled bottle with circular benefit layout |
+| 6 | `…6966574421953611…jpg` | Hand-held hero pack, ingredient foreground |
+| 7 | `…914862422580998…jpg` | Hands cutting fruit beside bottle, bold type |
+| 8 | `…664843963788547293… copy 2.jpg` | Stacked cups, curved repeated lettering, hard shadows |
+
+Excluded: prompt slides; duplicates; and cosmetic concepts with prompt/designer overlays (`301459768830823906`, `422281212737646`, carousel-2/4/8 of `6122149488815193`). The owner can swap any of these in.
+
+**Baseline checks (unchanged scaffolds, 2026-10-04).** Frontend: `typecheck` pass, `lint` pass, `build` pass. Backend: `build` pass, `eslint` 0 errors / 1 scaffold warning (`main.ts` floating promise), `jest` 1/1 pass, `test:e2e` 1/1 pass.
+
+**Sequence.** T1a shell + labeled fixture preview → checkpoint → T2 spike (needs key, model, budget) → T1b finish dashboard → T3 API/storage → T4 connect → T5 verify and hand off. Stop for a fresh session at each checkpoint.
+
+**Open configuration and quality blockers.** `OPENAI_API_KEY` not configured. Prompt model not chosen. Live request count and spending cap not set. `gpt-image-2.5-sunburst` access and 1024×1280 support unverified. EVOS/basket inputs missing. No output quality evidence.
 
 ## T1 — Start the shadcn shell; complete the fixture flow after T2
 
@@ -138,7 +188,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 
 | Criterion | Task | Evidence / status |
 | --- | --- | --- |
-| V2-01 Local setup | T0, T3 | Pending |
+| V2-01 Local setup | T0, T3 | Partial: T0 baseline recorded, `genimage_v2` created, scaffold checks pass. Documented run commands pending T3. |
 | V2-02 Dashboard UX | T1, T4 | Pending |
 | V2-03 Inputs | T1, T3, T4 | Pending |
 | V2-04 Real prompt preparation | T2, T4 | Pending |
@@ -150,7 +200,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 
 ## Working baseline and decisions
 
-Working directory / repository / branch: pending owner scaffolding.
+Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2/frontend` (`master`); `v2/backend` (`master`). Details in T0 findings.
 
 | Date | Decision or blocker | Basis / next action |
 | --- | --- | --- |
@@ -159,7 +209,12 @@ Working directory / repository / branch: pending owner scaffolding.
 | 2026-10-04 | OpenAI/OpenRouter dashboard direction with shadcn | User-confirmed; concrete UX criteria in PRD |
 | 2026-10-04 | One format, single local operator, one active task, no editor/auth/worker/queue | Limited-release defaults defined in PRD; record any change before implementation |
 | 2026-10-04 | Required agent/skill delegation, local checkpoint commits and fresh context after each task | Explicit owner instruction; follow checkpoint section, including split T1 |
-| 2026-10-04 | New project scaffolds, v2 database, prompt model and live budget | Awaiting handoff/configuration; no API quality claim made |
+| 2026-10-04 | New project scaffolds, v2 database, prompt model and live budget | Scaffolds and database resolved at T0; prompt model, API key and live budget still open |
+| 2026-10-04 | **Deviation:** frontend stays on the owner's Vite + React scaffold instead of Next.js | Owner decision at T0. The Vite dev server proxies `/api` to NestJS on loopback. Source lives in `src/`, not `app/`. Next.js docs requirement does not apply. |
+| 2026-10-04 | Docs moved to `v2/PRD_V2.md` and `v2/TODOs_V2.md`, tracked in a docs-only Git repo at `v2/` that ignores `frontend/` and `backend/` | Owner decision at T0 |
+| 2026-10-04 | Claude created local database `genimage_v2` (OS role `mac`, `public` schema) | Owner authorized at T0 |
+| 2026-10-04 | Backend scaffold committed unchanged as a baseline before task work | Routine; keeps task diffs reviewable |
+| 2026-10-04 | No shadcn specialist agent installed; frontend uses `frontend-design-pro` + `shadcn` skill | Verified at T0 |
 
 ## Evidence and final handoff
 
@@ -170,3 +225,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04: Official OpenAI image-generation guidance checked: the documented custom-dimension constraints permit the 1024×1280 spike candidate. Account access and actual returned dimensions remain untested.
 - 2026-10-04: Astra re-reviewed the revised documents and confirmed all three findings resolved, with no concrete residual contradictions found. Local document checks passed: nine unique acceptance criteria mapped to tasks, relative document links resolve, and required review changes are present.
 - Application implementation, browser behavior, real API integration, implementation safety review and owner output acceptance remain pending.
+- 2026-10-04 T0 (coordinator only; no delegation needed for inspection): scaffolds, instructions, agents/skills, ports, database and reference assets inspected. Baseline checks pass on unchanged scaffolds (frontend typecheck/lint/build; backend build/eslint/jest/e2e — 1 scaffold lint warning). `genimage_v2` created and verified empty. Commits: docs `e88469b`, backend baseline `b82f414`; frontend unchanged at `258c65b`. No paid calls.
