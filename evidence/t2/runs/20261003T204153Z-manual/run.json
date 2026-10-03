@@ -1,0 +1,60 @@
+{
+  "runId": "20261003T204153Z-manual",
+  "label": "manual",
+  "mode": "manual",
+  "status": "completed",
+  "startedAt": "2026-10-03T20:41:53.442Z",
+  "finishedAt": "2026-10-03T20:42:22.687Z",
+  "manualPrompt": {
+    "sourceFile": "manual-prompt.txt",
+    "files": [
+      "manual-prompt.txt",
+      "final-prompt.txt"
+    ],
+    "length": 2913,
+    "sha256": "5c9b15cee037376c275003d9316ab1cec7d1eb56f2b8f7bf10b23935c6fe98ce",
+    "sentVerbatim": true,
+    "copySectionAppended": false
+  },
+  "promptCall": {
+    "status": "not_applicable",
+    "model": null,
+    "requestId": null,
+    "durationMs": null,
+    "usage": null,
+    "error": null
+  },
+  "imageCall": {
+    "status": "success",
+    "model": "gpt-image-2.5-sunburst",
+    "requestId": "req_b65f9319314a4862a7181b129097e4d7",
+    "durationMs": 29133,
+    "usage": {
+      "input_tokens": 1924,
+      "input_tokens_details": {
+        "image_tokens": 1361,
+        "text_tokens": 563
+      },
+      "output_tokens": 1510,
+      "output_tokens_details": {
+        "image_tokens": 1510,
+        "text_tokens": 0
+      },
+      "total_tokens": 3434
+    },
+    "error": null
+  },
+  "output": {
+    "file": "output.png",
+    "mimeType": "image/png",
+    "width": 1024,
+    "height": 1280,
+    "aspectRatio": 0.8,
+    "requestedSize": "1024x1280",
+    "matchesRequestedSize": true,
+    "matchesRequestedFormat": true,
+    "hasAlpha": false,
+    "isOpaque": true,
+    "byteLength": 1504618
+  }
+}

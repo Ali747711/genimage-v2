@@ -1,0 +1,6 @@
+Call caps: ledger has prompt attempts 0 (cap 1), image attempts 0 (cap 2); auto mode makes 1 prompt + 1 image call(s). Starting.
+Run 20261003T204028Z-auto (auto): completed
+  prompt call: success requestId=req_f38dcc2108a14ec0800f0ade9a897242 12407 ms usage={"input_tokens":1786,"input_tokens_details":{"cache_write_tokens":1783,"cached_tokens":0},"output_tokens":910,"output_tokens_details":{"reasoning_tokens":289},"total_tokens":2696}
+  image call:  success requestId=req_1b6be5b1b56542b5aee0994887408487 33369 ms usage={"input_tokens":2092,"input_tokens_details":{"image_tokens":1361,"text_tokens":731},"output_tokens":1510,"output_tokens_details":{"image_tokens":1510,"text_tokens":0},"total_tokens":3602}
+  output: output.png image/png 1024x1280 ratio=0.8 matchesRequestedSize=true
+  folder: /Users/mac/Desktop/Projects/genImage/v2/evidence/t2/runs/20261003T204028Z-auto

@@ -1,0 +1,63 @@
+{
+  "runId": "20261003T204028Z-auto",
+  "label": "auto",
+  "mode": "auto",
+  "status": "completed",
+  "startedAt": "2026-10-03T20:40:28.496Z",
+  "finishedAt": "2026-10-03T20:41:14.354Z",
+  "templateVersion": "prompt-contract.v1",
+  "promptCall": {
+    "status": "success",
+    "model": "gpt-6-luna",
+    "requestId": "req_f38dcc2108a14ec0800f0ade9a897242",
+    "durationMs": 12407,
+    "usage": {
+      "input_tokens": 1786,
+      "input_tokens_details": {
+        "cache_write_tokens": 1783,
+        "cached_tokens": 0
+      },
+      "output_tokens": 910,
+      "output_tokens_details": {
+        "reasoning_tokens": 289
+      },
+      "total_tokens": 2696
+    },
+    "error": null
+  },
+  "imageCall": {
+    "status": "success",
+    "model": "gpt-image-2.5-sunburst",
+    "requestId": "req_1b6be5b1b56542b5aee0994887408487",
+    "durationMs": 33369,
+    "usage": {
+      "input_tokens": 2092,
+      "input_tokens_details": {
+        "image_tokens": 1361,
+        "text_tokens": 731
+      },
+      "output_tokens": 1510,
+      "output_tokens_details": {
+        "image_tokens": 1510,
+        "text_tokens": 0
+      },
+      "total_tokens": 3602
+    },
+    "error": null
+  },
+  "conceptSummary": "A single pink perfume bottle and its reflection take the place of the inspiration’s reflected product, staged on a soft pink set in warm window light. The oval mirror and restrained editorial styling create an elegant, feminine mood while leaving clear space for the two promotional lines.",
+  "warnings": [],
+  "output": {
+    "file": "output.png",
+    "mimeType": "image/png",
+    "width": 1024,
+    "height": 1280,
+    "aspectRatio": 0.8,
+    "requestedSize": "1024x1280",
+    "matchesRequestedSize": true,
+    "matchesRequestedFormat": true,
+    "hasAlpha": false,
+    "isOpaque": true,
+    "byteLength": 1575563
+  }
+}

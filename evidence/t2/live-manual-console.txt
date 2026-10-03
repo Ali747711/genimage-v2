@@ -1,0 +1,7 @@
+Call caps: ledger has prompt attempts 1 (cap 1), image attempts 1 (cap 2); manual mode makes 0 prompt + 1 image call(s). Starting.
+Run 20261003T204153Z-manual (manual): completed
+  manual prompt: manual-prompt.txt length=2913 sha256=5c9b15cee037376c275003d9316ab1cec7d1eb56f2b8f7bf10b23935c6fe98ce sent verbatim, no copy section appended
+  prompt call: not applicable (manual prompt; no prompt-preparation call)
+  image call:  success requestId=req_b65f9319314a4862a7181b129097e4d7 29133 ms usage={"input_tokens":1924,"input_tokens_details":{"image_tokens":1361,"text_tokens":563},"output_tokens":1510,"output_tokens_details":{"image_tokens":1510,"text_tokens":0},"total_tokens":3434}
+  output: output.png image/png 1024x1280 ratio=0.8 matchesRequestedSize=true
+  folder: /Users/mac/Desktop/Projects/genImage/v2/evidence/t2/runs/20261003T204153Z-manual

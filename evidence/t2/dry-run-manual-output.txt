@@ -1,0 +1,46 @@
+OpenAI spike — DRY RUN (no network calls)
+OpenAI client: not constructed
+OPENAI_API_KEY: not read
+Sample: /Users/mac/Desktop/Projects/genImage/v2/evidence/t2/samples/pink-perfume-mirror.draft.json
+Label: baseline
+Live run folder would be: /Users/mac/Desktop/Projects/genImage/v2/evidence/t2/runs/20261003T203635Z-baseline (not created)
+Seller input: valid (posterLanguage=uz, exact copy: 2 line(s))
+Mode: manual prompt (image call only); seller input is saved, not sent
+
+Images, in the order sent to the image call:
+  1. product     png 360x360 alpha=yes opaque=no orientation=- 50175 bytes /Users/mac/Desktop/Projects/genImage/ChatGPT Image Oct 4, 2026, 02_57_50 AM.png
+  2. inspiration jpeg 563x704 alpha=no opaque=yes orientation=- 52095 bytes /Users/mac/Desktop/Projects/genImage/inspiration/From Klickpin.com- 30751209955249755-pin-id-30751209955249755.jpg
+
+Readiness (non-secret settings): READY
+Planned provider calls per run: prompt calls=0, image calls=1 (no prompt-preparation call)
+  1. Image call: images.edit model=gpt-image-2.5-sunburst image=[product, inspiration] size=1024x1280 quality=high n=1 background=opaque output_format=png
+  SDK openai 7.27.0; timeout=300000 ms; retries=0 (client and per request)
+Manual prompt: ../evidence/t2/samples/manual-prompt.txt length=2913 (limit 32000) sha256=5c9b15cee037376c275003d9316ab1cec7d1eb56f2b8f7bf10b23935c6fe98ce
+Sent verbatim as the image prompt; no copy section appended. Saved as manual-prompt.txt and final-prompt.txt before the call.
+
+--- Manual prompt (sent verbatim) ---
+Create a finished, premium perfume advertisement in 4:5 portrait format, using the two attached images in this order.
+
+IMAGE 1 — PRODUCT IDENTITY
+Use the perfume bottle in the first image as the authoritative product reference. Preserve its rectangular pink glass body, proportions, rounded shoulders, visible internal spray tube, reflective metallic neck and clear angular cap. Keep the bottle recognizable while naturally integrating it into the scene through perspective, lighting, reflections and shadows. Do not invent a bottle label or alter its packaging.
+
+IMAGE 2 — VISUAL INSPIRATION
+Adapt the second image's pink monochromatic studio set, large freestanding oval mirror, directional window-like light, generous negative space and deliberate advertising composition. Translate this visual idea into sophisticated perfume photography. Do not copy the ice cream, strawberry, cartoon faces, limbs, Amul branding, designer credits, watermark or reference wording.
+
+COMPOSITION
+Place one physical perfume bottle on the pink tabletop in the lower-right area, slightly in front of a tall oval standing mirror with a slender rose-metal frame and a visible base. Turn the bottle subtly toward the camera so its silhouette remains clear. The mirror shows a physically plausible reflection of that same bottle, with consistent perspective and lighting; it must not look like a second unrelated product. Let the mirror arc frame the hero bottle. Keep the left third calm and open for the headline. Include the whole bottle and mirror base within the image, with comfortable margins and an intentional crop of the upper mirror only if needed.
+
+PHOTOGRAPHIC TREATMENT
+Use luminous blush and rose-pink tones with warm directional light entering from the upper left, producing a diagonal pool of light and believable soft-edged shadows. Render thick glass edges, pink liquid, metallic highlights and subtle surface reflections with convincing material detail. The product and its reflected identity should remain legible; use restrained background softness rather than excessive blur. Aim for a tactile, polished commercial still life with elegant depth and controlled highlights. Avoid a flat catalog cutout, generic beige scenery, unnecessary decorative props or exaggerated plastic-looking gloss.
+
+TYPOGRAPHY AND EXACT COPY
+Integrate refined, highly readable typography in the left negative space. Use the first line as the main headline and the second as a smaller promotional line, with generous spacing and strong contrast against the pink background. Preserve these two lines literally, including the percent sign and spelling; do not translate, paraphrase or add words:
+
+Rose Eau de Parfum
+20% chegirma
+
+Add no other promotional text, prices, contact details, claims, logos, signatures or watermarks. Finish as one cohesive advertisement, with the product, reflection, lighting and typography designed together.
+
+--- end Manual prompt (sent verbatim) ---
+
+Ledger: not read or written in dry run.
