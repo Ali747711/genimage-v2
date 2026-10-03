@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete (2026-10-04); next is the T1 initial shell
+Status: T0 complete; T1a initial shell checkpoint done (2026-10-04); T1 stays partial; next is T2
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Next.js + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,12 +34,12 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: T0 complete (2026-10-04). T1 not started.
-- Completed work and evidence: scaffolds inspected and baseline checks pass (see T0 evidence). Docs moved into `v2/`. Database `genimage_v2` created and empty. Gallery selection recorded. No app code written yet.
-- Repositories / branches / checkpoint references: three separate repos — `v2/` (docs only, `main`), `v2/frontend` (`master`), `v2/backend` (`master`). Use `git log` in each for the latest checkpoint.
-- Blockers / remaining acceptance checks: OpenAI key, prompt model and live budget are needed before T2 live calls. EVOS/basket inputs not provided. All V2 criteria remain open.
-- Running services owned by this session: none.
-- Next action: T1 initial shell only — delegate to `frontend-design-pro` (load `shadcn` skill): sidebar shell, Create post / Inspiration nav, mobile Sheet, labeled fixture preview. Then checkpoint and stop before T2.
+- Current task / state: T1a initial shell checkpoint done (2026-10-04). **T1 stays partial** (T1b form/gallery/locales/result states come after T2). T2 not started.
+- Completed work and evidence: shadcn shell (220 px sidebar, Create post / Inspiration, top bar, mobile Sheet), Create post layout with a labeled fixture poster, Inspiration placeholder. Checks and browser evidence under T1 below; screenshots in `v2/evidence/t1a/`.
+- Repositories / branches / checkpoint references: `v2/frontend` `master` at `47f2275` (T1a). `v2/backend` `master` unchanged at `b82f414`. `v2/` docs `main`: T1a docs commit follows `aefa085` (get its hash from `git log`).
+- Blockers / remaining acceptance checks: T2 needs `OPENAI_API_KEY`, a chosen prompt model and a live request/spend cap from the owner before any live call. EVOS/basket inputs not provided. All V2 criteria remain open.
+- Running services owned by this session: none (T1a dev server stopped). To restart: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command containing `npm run dev`, even inside tmux.
+- Next action: T2 OpenAI spike. Start with offline work (check current OpenAI docs, write the minimal two-call service and prompt contract with retries disabled). Ask the owner for key, prompt model and a bounded budget before any live call. Backend delegate loads `ali-nestjs`.
 
 Fresh-session instruction:
 
@@ -114,8 +114,8 @@ Requirements: V2-02, V2-03.
 
 Sequence: build only the basic shell and a labeled preview first, then run T2. Complete the remaining form, gallery, localization and UI polish after the quality review. If paid access is unavailable, independent fixture work may continue, but record that quality is unverified and keep integration gated.
 
-- [ ] Load the shadcn skill, inspect installed components, and retrieve version-appropriate component documentation before implementation. Use the new project's existing setup and `@shadcn` components; no preset replacement.
-- [ ] Build the quiet neutral shell: compact sidebar, Create post and Inspiration navigation, clear page title, responsive mobile Sheet. No unrelated analytics or dashboard filler.
+- [x] Load the shadcn skill, inspect installed components, and retrieve version-appropriate component documentation before implementation. Use the new project's existing setup and `@shadcn` components; no preset replacement.
+- [x] Build the quiet neutral shell: compact sidebar, Create post and Inspiration navigation, clear page title, responsive mobile Sheet. No unrelated analytics or dashboard filler.
 - [ ] Build Product, Inspiration, and Instructions & details sections with previews, replace/remove controls and useful empty/help states.
 - [ ] Add the curated inspiration grid/picker and Upload your own. Exactly one inspiration is active at a time.
 - [ ] Add the specified fields and client validation, Uzbek Latin/Russian UI, and literal poster-language handling.
@@ -124,6 +124,26 @@ Sequence: build only the basic shell and a labeled preview first, then run T2. C
 - [ ] Inspect the UI in a browser at 390, 768 and 1440 px. Check keyboard use, focus, errors, overflow, preview cropping and console errors; record screenshots and fix concrete defects.
 
 Evidence: browser screenshots and an inspected fixture flow. Fixture artwork does not establish API quality. Share the screen for owner feedback while continuing independent work.
+
+### T1a checkpoint — initial shell (2026-10-04, frontend `47f2275`)
+
+**Delegation.** `frontend-design-pro` agent (`model: opus`, not Fable), told to load the `shadcn` skill. It reported loading it, running `npx shadcn info --json`, and fetching docs for sidebar, sheet, badge, separator, empty and card. Coordinator reviewed the code and re-ran checks and the browser pass.
+
+**Built.** `npx shadcn add sidebar badge empty` and `npx shadcn add card` (local CLI 4.21.1) added `ui/{badge,card,empty,input,separator,sheet,sidebar,skeleton,tooltip}.tsx` and `hooks/use-mobile.ts`. Preset `base-mira`, Base UI and Hugeicons kept; `package.json`/lockfile unchanged. App code: `components/app-shell/*`, `components/create-post/{form-outline,fixture-preview}.tsx`, `pages/{create-post,inspiration}-page.tsx`, `lib/{strings,pages}.ts`, `hooks/use-current-page.ts`. Hash pages `#/create`, `#/inspiration` (no router). English strings in `lib/strings.ts` (uz/ru in T1b). Form panel shows only the three numbered section titles and a disabled Generate. Fixture `public/fixtures/fixture-poster.jpg` is a JPEG copy of the owner's Radiant Pink result (1122×1402; original unchanged), badged "Fixture preview" with the caption "Sample image for layout only — not generated by this app."
+
+**Checks.** `typecheck`, `lint`, `build` pass (coordinator re-run). No console errors or page errors.
+
+**Browser (coordinator, agent-browser).** No horizontal overflow at any width. Fixture ratio 0.8003, `object-contain`, not cropped.
+
+| Width | Result |
+| --- | --- |
+| 1440 | 220 px sidebar; form 432 px beside preview; poster 528×660 |
+| 768 | 220 px sidebar; form and preview stacked; poster 448×560 |
+| 390 | Sidebar hidden, 44 px trigger; Sheet opens as a dialog, links 44 px tall, active has `aria-current="page"`; Esc closes and returns focus to trigger; choosing Inspiration closes the Sheet and switches page |
+
+The agent also checked keyboard Tab order and visible focus at 1440, Sheet focus trap, and reduced motion. Screenshots: `v2/evidence/t1a/`.
+
+**Known limits (for T1b).** Stock Sheet hides its close button (Esc, outside tap or nav closes it). Sheet's screen-reader title "Sidebar" is hard-coded English in `ui/sidebar.tsx`. Mira preset uses 12 px nav/card text. Dark mode not re-checked after final changes. Remaining T1 items stay open.
 
 ## T2 — Validate the two-call OpenAI approach early
 
@@ -189,7 +209,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 | Criterion | Task | Evidence / status |
 | --- | --- | --- |
 | V2-01 Local setup | T0, T3 | Partial: T0 baseline recorded, `genimage_v2` created, scaffold checks pass. Documented run commands pending T3. |
-| V2-02 Dashboard UX | T1, T4 | Pending |
+| V2-02 Dashboard UX | T1, T4 | Partial: T1a shell verified at 390/768/1440 (English only). Form, locales, states pending T1b/T4. |
 | V2-03 Inputs | T1, T3, T4 | Pending |
 | V2-04 Real prompt preparation | T2, T4 | Pending |
 | V2-05 Real finished post | T2, T4, T5 | Pending |
@@ -215,6 +235,7 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | Claude created local database `genimage_v2` (OS role `mac`, `public` schema) | Owner authorized at T0 |
 | 2026-10-04 | Backend scaffold committed unchanged as a baseline before task work | Routine; keeps task diffs reviewable |
 | 2026-10-04 | No shadcn specialist agent installed; frontend uses `frontend-design-pro` + `shadcn` skill | Verified at T0 |
+| 2026-10-04 | T1a: `ThemeProvider defaultTheme="light"` (scaffold followed the OS theme; PRD says light first; `d` still toggles). Stock `use-mobile.ts` rewritten with `useSyncExternalStore` to pass lint (same 768 px breakpoint). Plain wrapper instead of `SidebarInset` so `header` and `main` are sibling landmarks. | Delegate's routine choices, reviewed by coordinator |
 
 ## Evidence and final handoff
 
@@ -226,3 +247,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04: Astra re-reviewed the revised documents and confirmed all three findings resolved, with no concrete residual contradictions found. Local document checks passed: nine unique acceptance criteria mapped to tasks, relative document links resolve, and required review changes are present.
 - Application implementation, browser behavior, real API integration, implementation safety review and owner output acceptance remain pending.
 - 2026-10-04 T0 (coordinator only; no delegation needed for inspection): scaffolds, instructions, agents/skills, ports, database and reference assets inspected. Baseline checks pass on unchanged scaffolds (frontend typecheck/lint/build; backend build/eslint/jest/e2e — 1 scaffold lint warning). `genimage_v2` created and verified empty. Commits: docs `e88469b`, backend baseline `b82f414`; frontend unchanged at `258c65b`. No paid calls.
+- 2026-10-04 T1a (`frontend-design-pro` + `shadcn` skill; coordinator review): shell and labeled fixture preview built. Frontend typecheck/lint/build pass; browser pass at 390/768/1440 with no overflow or console errors. Frontend commit `47f2275`; screenshots `v2/evidence/t1a/`. T1 partial. No backend changes, no paid calls.
