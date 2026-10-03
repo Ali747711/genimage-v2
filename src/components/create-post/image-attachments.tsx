@@ -1,0 +1,215 @@
+import type { Ref } from "react"
+import {
+  AlertCircleIcon,
+  Cancel01Icon,
+  Delete02Icon,
+  InformationCircleIcon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment"
+import { Badge } from "@/components/ui/badge"
+import type { LocalImage, UploadState } from "@/hooks/use-image-slot"
+import {
+  formatBytes,
+  IMAGE_LIMITS,
+  type ImageRejection,
+} from "@/lib/image-file"
+import { strings } from "@/lib/strings"
+
+const copy = strings.upload
+
+// "local" maps to Attachment's idle state (dashed border, full opacity), so a
+// browser-only selection never looks like a finished upload ("done").
+const ATTACHMENT_STATE = {
+  local: "idle",
+  uploading: "uploading",
+  uploaded: "done",
+  error: "error",
+} as const satisfies Record<UploadState, string>
+
+function describeImage({ file, facts }: LocalImage): string {
+  const parts = [facts?.format.toUpperCase(), formatBytes(file.size)]
+  if (facts) parts.push(`${facts.width} × ${facts.height}`)
+  return parts.filter(Boolean).join(" · ")
+}
+
+interface SelectedImageProps {
+  image: LocalImage
+  uploadState: UploadState
+  alt: string
+  replaceRef: Ref<HTMLButtonElement>
+  describedBy?: string
+  onReplace: () => void
+  onRemove: () => void
+}
+
+/**
+ * Large, uncropped preview of the chosen file. The checkerboard behind the
+ * image keeps transparent PNG cut-outs readable as transparent.
+ */
+export function SelectedImage({
+  image,
+  uploadState,
+  alt,
+  replaceRef,
+  describedBy,
+  onReplace,
+  onRemove,
+}: SelectedImageProps) {
+  const { file, previewUrl, facts } = image
+
+  return (
+    <Attachment
+      orientation="vertical"
+      state={ATTACHMENT_STATE[uploadState]}
+      data-upload-state={uploadState}
+      // Vertical Attachment is a fixed 6–7.5rem tile; let it fill the column
+      // and put title + actions side by side under the preview.
+      className="w-full flex-row items-center has-data-[slot=attachment-content]:w-full"
+    >
+      <AttachmentMedia
+        variant="image"
+        className="aspect-auto h-48 bg-[image:repeating-conic-gradient(var(--color-background)_0_25%,transparent_0_50%)] bg-size-[1rem_1rem] sm:h-56 *:[img]:aspect-auto *:[img]:h-full *:[img]:object-contain"
+      >
+        <img
+          src={previewUrl}
+          alt={alt}
+          width={facts?.width}
+          height={facts?.height}
+          decoding="async"
+          draggable={false}
+        />
+        <Badge variant="secondary" className="absolute top-2 left-2">
+          <HugeiconsIcon
+            icon={InformationCircleIcon}
+            strokeWidth={2}
+            data-icon="inline-start"
+            aria-hidden
+          />
+          {copy.state[uploadState]}
+        </Badge>
+      </AttachmentMedia>
+
+      <AttachmentContent className="flex-[1_1_10rem]">
+        <AttachmentTitle title={file.name}>{file.name}</AttachmentTitle>
+        <AttachmentDescription className="tabular-nums">
+          {describeImage(image)}
+        </AttachmentDescription>
+      </AttachmentContent>
+
+      <AttachmentActions className="gap-1 group-data-[orientation=vertical]/attachment:static">
+        <AttachmentAction
+          ref={replaceRef}
+          variant="outline"
+          size="lg"
+          aria-label={copy.replaceLabel(file.name)}
+          aria-describedby={describedBy}
+          onClick={onReplace}
+        >
+          <HugeiconsIcon
+            icon={RefreshIcon}
+            strokeWidth={2}
+            data-icon="inline-start"
+            aria-hidden
+          />
+          {copy.replace}
+        </AttachmentAction>
+        <AttachmentAction
+          variant="ghost"
+          size="lg"
+          aria-label={copy.removeLabel(file.name)}
+          onClick={onRemove}
+        >
+          <HugeiconsIcon
+            icon={Delete02Icon}
+            strokeWidth={2}
+            data-icon="inline-start"
+            aria-hidden
+          />
+          {copy.remove}
+        </AttachmentAction>
+      </AttachmentActions>
+    </Attachment>
+  )
+}
+
+function rejectionMessage(rejection: ImageRejection): string {
+  const { errors } = copy
+  switch (rejection.code) {
+    case "file-invalid-type":
+      return errors.invalidType
+    case "file-too-large":
+      return errors.tooLarge(
+        formatBytes(rejection.fileSize ?? 0),
+        formatBytes(IMAGE_LIMITS.maxFileBytes)
+      )
+    case "too-many-files":
+      return errors.tooMany
+    case "combined-too-large":
+      return errors.combinedTooLarge(formatBytes(IMAGE_LIMITS.maxCombinedBytes))
+    case "image-unreadable":
+      return errors.unreadable
+    case "image-animated":
+      return errors.animated
+    case "image-too-many-pixels":
+      return errors.tooManyPixels(IMAGE_LIMITS.maxPixels / 1_000_000)
+    case "unknown":
+      return errors.unknown
+  }
+}
+
+interface ImageErrorProps {
+  rejection: ImageRejection
+  /** True when a valid image is still selected behind this failed attempt. */
+  keptCurrent: boolean
+  contentId: string
+  onDismiss: () => void
+}
+
+/** A rejected file, explained in text so the error never relies on colour. */
+export function ImageError({
+  rejection,
+  keptCurrent,
+  contentId,
+  onDismiss,
+}: ImageErrorProps) {
+  const title = rejection.fileName ?? copy.rejectedFiles(rejection.fileCount)
+  const message = keptCurrent
+    ? `${rejectionMessage(rejection)} ${copy.keptCurrent}`
+    : rejectionMessage(rejection)
+
+  return (
+    <Attachment state="error" className="w-full">
+      <AttachmentMedia>
+        <HugeiconsIcon icon={AlertCircleIcon} strokeWidth={2} aria-hidden />
+      </AttachmentMedia>
+      <AttachmentContent id={contentId}>
+        <AttachmentTitle title={title}>{title}</AttachmentTitle>
+        {/* Stock error text is destructive/80 (4.1:1 on white); full opacity
+            meets WCAG AA (4.8:1). Wraps so the whole reason stays readable. */}
+        <AttachmentDescription className="whitespace-normal group-data-[state=error]/attachment:text-destructive">
+          {message}
+        </AttachmentDescription>
+      </AttachmentContent>
+      <AttachmentActions>
+        <AttachmentAction
+          size="icon-lg"
+          aria-label={copy.dismissLabel}
+          onClick={onDismiss}
+        >
+          <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} aria-hidden />
+        </AttachmentAction>
+      </AttachmentActions>
+    </Attachment>
+  )
+}
