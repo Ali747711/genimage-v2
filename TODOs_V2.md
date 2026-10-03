@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete; T1a shell and upload-selector checkpoints done; T1 stays partial; T2 quality gate passed for perfume (owner, 2026-10-04), EVOS concept open; next T1b
+Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS concept open; next T3
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,13 +34,13 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: **T2 quality gate passed for perfume** (owner review recorded 2026-10-04; automatic prompt preferred). Only the EVOS/basket item stays open (inputs not supplied). **Next task: T1b. T1 stays partial.**
-- Completed work and evidence: live spike runs and ledger in `v2/evidence/t2/runs/`; owner feedback under "T2 live spike"; PRD 4.1 preview/metadata notes under "PRD 4.1 preview/metadata inspection" (T2).
-- Repositories / branches / checkpoint references: `v2/backend` `master` at `4ed0f6a`. `v2/frontend` `master` at `a82d788`. `v2/` docs `main`: this checkpoint's docs commit follows `58ac998` (get its hash from `git log`).
+- Current task / state: **T1b done; T1 complete at fixture level** (all T1 items ticked; dashboard runs on a labeled fixture client, no API). Owner review of uz/ru wording and the Cyrillic font question are open. T2 perfume gate passed; EVOS/basket still open (inputs not supplied). **Next task: T3.**
+- Completed work and evidence: T1b under "T1b checkpoint" (T1); screenshots `v2/evidence/t1b/` (delegate files plus `coord-*`, `fix-*`). T2 live runs `v2/evidence/t2/runs/`.
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `4ed0f6a`. `v2/frontend` `master` at `fe56e3e`. `v2/` docs `main`: this checkpoint's docs commit follows `b8fac0c` (get its hash from `git log`).
 - Budget: owner bound ≤2 prompt / ≤3 image calls / ≤$1.50. Used 1 prompt + 2 image calls (≈$0.12 estimated). **Remaining 1 prompt + 1 image is reserved for the T5 connected-app run.** Spike caps are exhausted; any other live call needs a new owner bound.
-- Blockers / remaining acceptance checks: EVOS/basket inputs not provided; seller facts in the sample are placeholders (fine for tests, not for a real post); V2-05 needs the connected app (T5); all V2 criteria except the recorded partials remain open.
-- Running services owned by this session: none. Port 3000 is the owner's `gpt-image-playground` Next.js server — not ours; leave it. Planned API port 3001, frontend 5173. To restart the frontend: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command text containing the npm dev-script phrase, even inside tmux or a heredoc.
-- Next action (fresh session): start **T1b** — the remaining unticked T1 items (Instructions & details section, curated gallery + Upload your own, fields/validation, Uzbek Latin/Russian UI, result region and states, labeled fixture flow, browser pass at 390/768/1440). Delegate to `frontend-design-pro` with the `shadcn` skill; frontend files only. Pass the PRD §8 calm dashboard direction, the T1a/upload known limits, the 4.1 preview/metadata notes (server-timestamp timer, compact metadata line, no localStorage history, no cost table, keep the previous success) and the gallery pick #6 replacement. No API connection yet (T3/T4). Then checkpoint: verify, update this file, commit frontend then docs, and stop for a fresh session.
+- Blockers / remaining acceptance checks: EVOS/basket inputs not provided; seller facts in the sample are placeholders (fine for tests, not for a real post); owner review of uz/ru wording and whether to add a Cyrillic-capable font; V2-05 needs the connected app (T5); all V2 criteria except the recorded partials remain open.
+- Running services owned by this session: none (the T1b delegate's `genimage-fe` Vite session was stopped at this checkpoint). Port 3000 is the owner's `gpt-image-playground` Next.js server — not ours; leave it. Planned API port 3001. To restart the frontend: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command text containing the npm dev-script phrase, even inside tmux or a heredoc.
+- Next action (fresh session): start **T3** — the minimal NestJS API and local storage (all T3 items). Delegate to a `general-purpose` agent that loads `ali-nestjs`; backend files only; Drizzle, no Prisma/BullMQ/queue/worker. Reuse the T2 `OpenAIService`, prompt contract and error mapping. Pass the T3 inputs listed under "T1b checkpoint → For T3/T4" (MiB limits, code-point counts, trimmed required fields, the 8 gallery ids, failure kinds incl. `storage`, `mayChargeAgain` meaning) and PRD §5.1, §6, §9. No live OpenAI calls in T3 (fixture responses only; the 1 prompt + 1 image reserve stays for T5). Migrations only on `genimage_v2`. Independent review of upload/file access, origin checks and paid-call controls before the checkpoint. Then verify, update this file, commit backend then docs, and stop for a fresh session.
 
 Fresh-session instruction:
 
@@ -127,12 +127,12 @@ The owner authorized adding `react-dropzone` and official shadcn `Attachment` wh
 
 - [x] Load the shadcn skill, inspect installed components, and retrieve version-appropriate component documentation before implementation. Use the new project's existing setup and `@shadcn` components; no preset replacement.
 - [x] Build the quiet neutral shell: compact sidebar, Create post and Inspiration navigation, clear page title, responsive mobile Sheet. No unrelated analytics or dashboard filler.
-- [ ] Build Product, Inspiration, and Instructions & details sections with previews, replace/remove controls and useful empty/help states.
-- [ ] Add the curated inspiration grid/picker and Upload your own. Exactly one inspiration is active at a time.
-- [ ] Add the specified fields and client validation, Uzbek Latin/Russian UI, and literal poster-language handling.
-- [ ] Build the large result region, stages, errors, Generate another, Download and collapsed read-only prompt/Copy. No Tahrirlash controls.
-- [ ] Use clearly labeled fixtures to exercise the whole flow without provider calls. Fixture mode must never silently replace a failed real request.
-- [ ] Inspect the UI in a browser at 390, 768 and 1440 px. Check keyboard use, focus, errors, overflow, preview cropping and console errors; record screenshots and fix concrete defects.
+- [x] Build Product, Inspiration, and Instructions & details sections with previews, replace/remove controls and useful empty/help states.
+- [x] Add the curated inspiration grid/picker and Upload your own. Exactly one inspiration is active at a time.
+- [x] Add the specified fields and client validation, Uzbek Latin/Russian UI, and literal poster-language handling. (Wording is model-written; owner review open.)
+- [x] Build the large result region, stages, errors, Generate another, Download and collapsed read-only prompt/Copy. No Tahrirlash controls.
+- [x] Use clearly labeled fixtures to exercise the whole flow without provider calls. Fixture mode must never silently replace a failed real request.
+- [x] Inspect the UI in a browser at 390, 768 and 1440 px. Check keyboard use, focus, errors, overflow, preview cropping and console errors; record screenshots and fix concrete defects.
 
 Evidence: browser screenshots and an inspected fixture flow. Fixture artwork does not establish API quality. Share the screen for owner feedback while continuing independent work.
 
@@ -171,6 +171,68 @@ The agent also checked keyboard Tab order and visible focus at 1440, Sheet focus
 **Browser (coordinator, Playwright MCP, fetch/XHR and object-URL hooks).** 1440: product PNG and mirror JPEG selected via the native chooser; previews uncropped (`object-fit: contain`) with format/size/dimensions. Replace inspiration → only the stripe JPEG remains; old URL revoked. `corrupt.png` via Replace → "can't be opened as an image … Your current image is unchanged." Remove → focus returns to the drop area; URL revoked. Keyboard Enter on the focused drop area opened the chooser; `tiny.gif` → "Unsupported file type", linked by `aria-describedby`. `too-big.jpg` (11,000,004 B) → "This file is 10.5 MB. The limit is 10 MB per image." Rejected files created no object URLs. 390 and 768: no horizontal overflow; previews `contain`; actions 32 px tall. Zero fetch/XHR calls; no non-static network requests; no console warnings or errors. The delegate also verified a two-file drop, unmount cleanup (5 created / 5 revoked) and Space activation. Screenshots: `v2/evidence/t1-uploads/` (delegate `01`–`10`, coordinator `coord-01`, `coord-02`).
 
 **Not verified / limits.** Real OS drag-and-drop, screen-reader speech, dark theme, Safari/Firefox, APNG/animated WebP/>30 MP fixtures; no unit tests (no frontend test framework). Client limits use binary units (10 MiB = 10,485,760 B; 20 MiB combined) — **T3 must use the same byte units server-side**. The combined 20 MiB check cannot trigger while each file is ≤10 MiB. Strings are English only (uz/ru in T1b). Remaining T1 items stay open.
+
+### T1b checkpoint — dashboard with fixtures (2026-10-04, frontend `fe56e3e`)
+
+**Delegation.** `frontend-design-pro` (`model: opus`, not Fable), told to load `shadcn`. It reported loading it, running `shadcn info --json`, and reading the docs for field, textarea, toggle-group, dialog, alert, collapsible, spinner and radio-group. The coordinator reviewed the code, sent one fix (failure kinds, below), reran the checks and did its own browser pass. No separate shadcn agent exists (T0).
+
+**Installed.** `npx shadcn add` (CLI 4.21.1) created `ui/{alert,collapsible,dialog,field,label,radio-group,spinner,textarea,toggle,toggle-group}.tsx`. `package.json` and the lockfile are unchanged. There are two small edits to generated files: `ui/spinner.tsx` (a registry type error on `strokeWidth`) and `ui/sidebar.tsx` (optional localized Sheet title/description props).
+
+**Built.**
+- **Step 3 fields** (`post-brief.ts`, `brief-fields.tsx`): length limits are counted in code points, 120 / 1,500 / 400 / 1,500. Required fields are trimmed, so whitespace-only text counts as empty. A non-blocking warning appears when the exact text's script does not match the poster language. There is no `<form>` element, so pressing Enter never starts a paid generation. There is no `maxLength`: a counter and an error ask the seller to shorten the text instead of cutting it silently.
+- **Gallery** (`lib/inspiration-gallery.ts`, `components/inspiration/*`): 8 byte-identical copies in `public/inspiration/`. Pick #6 was replaced by the plinth lineup (`…1688918607620566…`); the coordinator re-checked all 8 for prompt overlays. #3 has a designer credit inside the artwork, which was accepted because the T2 run already used it. The grid and dialog keep each image's real aspect ratio. A gallery pick and an upload replace each other in the one inspiration slot.
+- **State** (`create-post-provider.tsx`): lifted above the page switch, so moving between Create post and Inspiration keeps images, text and the result.
+- **Locales** (`lib/i18n/{uz,ru}.ts`): Uzbek Latin by default, switched in the sidebar. Both files share one type, so a missing key fails the type check. `<html lang>` is `uz-Latn` or `ru`. English UI strings were removed.
+- **Result region** (`components/result/*`, `lib/generation/{types,view}.ts`):
+  - States: empty, active (three stages, plus a 1 s timer counted from `startedAt`), completed, failed, interrupted, busy and not configured.
+  - A previous success stays visible and downloadable after a later failure or interruption.
+  - Completed results show Download, Generate another, a collapsed read-only prompt with Copy, and a metadata line.
+  - The paid-API notice sits beside Generate. A ref guard blocks double clicks.
+- **Fixture driver** (`lib/generation/fixture-client.ts`):
+  - It implements the `GenerationClient` interface. One import line in `create-post-provider.tsx` selects it, and there is no fallback path.
+  - Every record has `source:"fixture"` and shows the badge "Test namunasi" / "Тестовый образец".
+  - A dev-only state switcher is gated by `import.meta.env.DEV` and is absent from `dist`.
+
+**Coordinator fix.** The delegate's failure kinds did not match the backend. `FailureKind` is now `configuration | billing_or_quota | rate_limit | refused | invalid_output | timeout | network | upstream | storage | unknown`, with uz/ru messages for each and fixture scenarios for timeout, refused and billing. `mayChargeAgain` keeps the backend meaning: this attempt may already have been billed.
+
+**Checks (coordinator re-run after the fix).** `npx tsc -p tsconfig.app.json --noEmit` pass; `npm run lint` pass; `npm run build` pass (warning: 528 kB JS chunk, over Vite's 500 kB advisory). No `console`, `any`, `fetch`, XHR or storage APIs in the new code.
+- **Correction to earlier records:** `npm run typecheck` checks nothing, because the root `tsconfig.json` has `"files": []` (this is in the original scaffold). The earlier "typecheck pass" entries (T0, T1a, upload) therefore showed only that the script ran. The real type checks were the builds' `tsc -b` runs, which did pass. Use `npx tsc -p tsconfig.app.json --noEmit` from now on. The scaffold script was left unchanged.
+
+**Browser.**
+- **Delegate (Playwright, 53 screenshots):** 1440/768/390 in uz and ru.
+  - Validation and focus on the first invalid field; over-limit text; both mismatch warnings.
+  - Gallery dialog by keyboard; Esc returns focus.
+  - Inspiration page → Use → Create post keeps the pick; pick ↔ upload replacement.
+  - Every result state, and a full fixture run.
+  - Download saves the static file; Copy works.
+  - Mobile Sheet ("Menyu" / "Меню"), with 44 px targets except the dev switcher.
+  - Reduced motion; 0 fetch/XHR; no overflow; 0 console errors on fresh loads.
+  - It fixed 13 defects, including a sticky panel clipping the result, a weak focus ring, a top-bar z-index problem, 32 px phone buttons and a red-tinted invalid field.
+- **Coordinator (Playwright plugin browser, fresh load):**
+  - 1440 uz: the owner's perfume PNG as product, the mirror gallery pick, Cyrillic exact text → the Uzbek mismatch warning shows and generation is not blocked. The fixture run went through the stages to completed; the image is 1122×1402 shown at 477×596 with `object-fit: contain`. 0 fetch / 0 XHR; no overflow.
+  - 390 ru: failure after a success keeps the previous image and Download; the only buttons under 44 px are the dev switcher's.
+  - 768 ru: the Inspiration page keeps the pick across pages.
+  - 0 console errors or warnings on fresh loads. The only logged error was the delegate's earlier hot-reload `useCreatePost` error, which has an HMR-stamped URL.
+  - Screenshots: `coord-02`…`coord-06`, and the delegate's `fix-768-{uz-failed-refused,ru-failed-billing}.png`.
+
+**Not verified / limits.**
+- Real screen-reader speech, Safari/Firefox, dark theme, real OS drag-and-drop and iOS were not checked.
+- No frontend unit tests: there is no frontend test framework. The pure functions in `post-brief.ts` and `generation/view.ts` are ready for tests.
+- **Russian text uses a fallback font.** Outfit and Space Grotesk have no Cyrillic, so Russian falls back to the system sans-serif. Adding a Cyrillic-capable font is an owner decision.
+- The UI language is not remembered across a reload.
+- **The uz/ru wording was written by the model** and needs owner review. Choices to check: "Ilhom" / "Референсы" for Inspiration, "Yaratish" / "Сгенерировать", "Test namunasi" / "Тестовый образец", "tahririy", and "editorial-сцена".
+- `perfume-roses.png` is the 1.87 MB original.
+- The dev switcher labels are English (dev only).
+
+**For T3/T4.**
+- Server limits must match the client: binary MiB, code-point counts, and trimmed required fields.
+- The backend must resolve the gallery ids (`perfume-roses`, `beauty-flat-lay`, `oval-mirror`, `diagonal-bottle`, `circular-benefits`, `plinth-lineup`, `fruit-cutting`, `stacked-cups`) to its own copies of those files, and may serve the metadata from `GET /api/config`.
+- Safe errors use the failure kinds above, plus `stage`, `outcomeUnknown` and `mayChargeAgain`.
+- The T4 client implements `GenerationClient` (`mode:"api"`, `readiness` from `/api/config`):
+  - Upload, then POST with an idempotency key, then poll about every 2 s.
+  - Map 409 busy to `refused/busy` and 503 to `not_configured`.
+  - Fill `startedAt`, `durationMs`, the final prompt, `settings`, `output` and `error`.
+  - Seed state from `/api/generations/latest`.
 
 ## T2 — Validate the two-call OpenAI approach early
 
@@ -319,8 +381,8 @@ Requirements: V2-08, V2-09 and remaining criteria.
 | Criterion | Task | Evidence / status |
 | --- | --- | --- |
 | V2-01 Local setup | T0, T3 | Partial: T0 baseline recorded, `genimage_v2` created, scaffold checks pass. Documented run commands pending T3. |
-| V2-02 Dashboard UX | T1, T4 | Partial: T1a shell and upload selectors verified at 390/768/1440 (English only). Remaining form, gallery, locales, states pending T1b/T4. |
-| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors reject wrong type, oversize, corrupt and multi-file input (browser-checked). Server validation, gallery and wrong-role/unknown IDs pending T3/T1b/T4. |
+| V2-02 Dashboard UX | T1, T4 | Partial: full fixture dashboard verified at 390/768/1440 in uz and ru (T1b `fe56e3e`): keyboard forms, validation, all result states, no overflow. Real state feedback from the API pending T4; owner wording review open. |
+| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors reject wrong type, oversize, corrupt and multi-file input; gallery selection and pick/upload replacement work (browser-checked). Server validation and wrong-role/unknown IDs pending T3/T4. |
 | V2-04 Real prompt preparation | T2, T4 | Partial: real spike prompt call (run `20261003T204028Z-auto`) used both images and seller data; validated output saved; final prompt keeps the copy verbatim and separates product identity from reference styling. Same path through the app pending T3/T4. |
 | V2-05 Real finished post | T2, T4, T5 | Pending: isolated spike outputs exist (1024×1280 PNG); the connected browser run in T5 is still required (1 prompt + 1 image reserved). |
 | V2-06 Submission/recovery | T3, T4, T5 | Pending |
@@ -355,6 +417,11 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | Draft seller sample confirmed as is; Codex-written `manual-prompt.txt` accepted as the replacement manual baseline | Owner answers in this session |
 | 2026-10-04 | Owner accepts the perfume composition visually and prefers the automatic prompt; no template revision before T1b | Owner feedback pasted in this session; sample facts remain placeholders |
 | 2026-10-04 | Spike caps count prompt and image attempts separately (`--max-prompt-calls`, `--max-image-calls`), replacing `--max-runs` | Image-only runs would otherwise bypass the cap; reviewed PASS |
+| 2026-10-04 | Gallery pick #6 replaced by the plinth lineup (`…1688918607620566…`); all 8 picks re-checked for prompt overlays | #6 had a "Prompt:" overlay (found in T2). Owner can swap any pick |
+| 2026-10-04 | T1b UI: Uzbek Latin default, Russian second, no English UI; form inputs stay editable during a run (changes apply to the next generation); no `<form>`/Enter submit; no `maxLength` truncation | Delegate's routine choices, reviewed by coordinator; wording pending owner review |
+| 2026-10-04 | Frontend `FailureKind` = backend `OpenAIErrorKind` + `storage` + `unknown` | Coordinator fix in T1b so T4 can show billing/refusal/timeout/configuration errors (V2-07) |
+| 2026-10-04 | Frontend type check is `npx tsc -p tsconfig.app.json --noEmit`; the scaffold's `npm run typecheck` checks no files | Found in T1b; earlier "typecheck pass" records were no-ops (builds still type-checked) |
+| 2026-10-04 | Open: Cyrillic-capable font for Russian (Outfit/Space Grotesk lack Cyrillic; system fallback today) | Owner decision; changes the scaffold font setup |
 
 ## Evidence and final handoff
 
@@ -373,3 +440,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04 T2 offline (general-purpose agent + `ali-nestjs`; independent `code-reviewer`; coordinator re-run): OpenAI service, prompt contract, error mapping and capped dry-run-first CLI. Build/tsc/eslint pass (1 old scaffold warning); jest 19 suites / 209 tests; e2e 1/1; dry run READY with no client, no key read and no network (`v2/evidence/t2/dry-run-output.txt`). The review's HIGH finding (non-atomic run cap) was fixed with a lock and retested. Backend commit `70aa942`. **No live OpenAI calls made**; T2 quality gate, model access and cost remain unverified.
 - 2026-10-04 T2 live spike (general-purpose agent + `ali-nestjs` for the manual mode; independent `code-reviewer` PASS; coordinator re-run and live runs): backend `4ed0f6a`; build/tsc/eslint pass, jest 22 suites / 255 tests, e2e 1/1. Owner bound ≤2/≤3/≤$1.50. Live: auto run `20261003T204028Z-auto` (prompt + image) and manual baseline `20261003T204153Z-manual` (image only), both 1024×1280 PNG, exact copy readable in both; ≈$0.12 estimated from returned usage. Evidence `v2/evidence/t2/runs/`. Owner quality review pending; V2-05 still needs the connected app.
 - 2026-10-04 T2 owner review: both outputs judged visually publishable; automatic run preferred; no product distortion or copy errors reported; seller facts confirmed to be placeholders. Perfume quality gate passed; EVOS concept open. Docs only; no new calls.
+- 2026-10-04 T1b (`frontend-design-pro` + `shadcn` skill; coordinator review, one failure-kind fix, own browser pass): step 3 fields and validation, 8-image gallery with exactly one inspiration, uz/ru UI, all result states, labeled fixture client. `tsc -p tsconfig.app.json` / lint / build pass (528 kB chunk warning). Playwright at 390/768/1440 in uz and ru: 0 fetch/XHR, no overflow, uncropped preview, 0 console errors on fresh loads. Frontend commit `fe56e3e`; screenshots `v2/evidence/t1b/`. T1 complete at fixture level; owner wording review and Cyrillic font open. No backend changes, no paid calls.
