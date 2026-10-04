@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: **T0–T5 complete (2026-10-04). Limited release implemented, verified and handed off locally.** **T6 (owner-requested hybrid dashboard redesign) active.** T5: live connected-app run `abcc502c-e5dd-493b-8cb8-511093a08130` (PNG 1024×1280) accepted by the owner; the dashboard and uz/ru wording were approved by the owner; independent review PASS. The EVOS packaging-text defect stays recorded (not approved for publication). Nothing pushed or deployed.
+Status: **T0–T5 complete (2026-10-04). Limited release implemented, verified and handed off locally.** **T6 (owner-requested hybrid dashboard redesign) implemented, verified and independently reviewed (frontend `26f22af`); owner review pending.** T5: live connected-app run `abcc502c-e5dd-493b-8cb8-511093a08130` (PNG 1024×1280) accepted by the owner; the dashboard and uz/ru wording were approved by the owner; independent review PASS. The EVOS packaging-text defect stays recorded (not approved for publication). Nothing pushed or deployed.
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,22 +34,21 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: **T5 done; T0–T5 are all done.** The limited release is implemented, verified and handed off locally. There is no next build task.
-- Completed work and evidence: T5 under "T5 checkpoint"; screenshots, inputs, the final prompt, the generation view, the download and console logs in `evidence/t5/`. The final status is under "Evidence and final handoff".
-- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2` (unchanged in T5). `v2/frontend` `master` at `aabaae9` (T5 favicon, owner decision). `v2/` docs `main`: the T5 docs commit follows `d699408`. No remotes; nothing pushed.
-- Budget: **all live budget is used.** The first owner bound (≤2 prompt / ≤3 image / ≤$1.50) is fully used: 2 prompt + 3 image calls, ≈$0.18. The EVOS bound is fully used (≈$0.062). All five live generations so far cost ≈$0.24 (estimated from the returned usage; the invoice is unverified). **Any further live call needs a new owner bound.**
+- Current task / state: **T6 (hybrid dashboard redesign) implemented, verified and independently reviewed; waiting for the owner's review** (the only open T6 item). T0–T5 are done. The prompt model is now `gpt-6-astra` (post-T5 owner request). Frontend `master` is at `26f22af` (T6). The owner's dev servers were stopped for T6 testing and are not running.
+- Completed work and evidence: T6 under "T6 checkpoint" (screenshots and scripts in `evidence/t6/`). T5 under "T5 checkpoint" (`evidence/t5/`). The final T5 status is under "Evidence and final handoff"; the post-T5 Astra runs are logged there too.
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2` (unchanged in T5). `v2/frontend` `master` at `26f22af` (T6; `aabaae9` was the T5 favicon). `v2/` docs `main`: the T6 checkpoint commit follows `4c8eb46` (T6 plan). No remotes; nothing pushed.
+- Budget: **all recorded live budget is used.** After T5 there were 3 more paid runs: two by the owner, and one by Claude on the owner's explicit request (`0b9614ae`, ≈$0.12). The first owner bound (≤2 prompt / ≤3 image / ≤$1.50) is fully used: 2 prompt + 3 image calls, ≈$0.18. The EVOS bound is fully used (≈$0.062). All five live generations so far cost ≈$0.24 (estimated from the returned usage; the invoice is unverified). **Any further live call needs a new owner bound.**
 - Open items (none block this release):
   - The EVOS packaging-fidelity defect (invented "NATURAL FOODS" text) is kept for a later prompt improvement. Nothing is scheduled, and a fix needs a new live bound.
   - The perfume sample facts are placeholders, so the outputs are quality evidence, not posts for a real product.
-  - No Russian-language poster has been generated live.
+  - One Russian poster has been generated live (`0b9614ae`); its copy was exact, but the product name was split over two lines.
   - The other limits are listed in the final handoff.
-- Running services owned by this session: **none.** The real API, the web server and the `dev.mjs` check were all stopped.
-  - **Not owned by this session:** a Vite dev server, PID 7001, on `127.0.0.1:5174`. An npm dev script (parent PID 6975) started it at 14:44, before this session began. It was left running. It cannot mutate the API, because the backend only allows the `:5173` origins.
+- Running services: **none.** The coordinator's T6 fixture stack (`t6c-api`, `t6c-web`) was stopped. The owner's API and Vite were stopped for T6 testing with the owner's approval (about 16:55); the owner restarts them. The old stray Vite on :5174 is no longer running.
   - API port 3001; web `http://127.0.0.1:5173`. Use `127.0.0.1`.
   - Start servers in tmux with direct commands (a global hook blocks command text containing the npm dev-script phrase): `node scripts/dev.mjs` (real) or `node scripts/dev.mjs --fixture`.
   - Real mode sends a paid request on every Generate. Do not run backend e2e tests while the fixture API is running (they share `genimage_v2_test`).
   - The Playwright plugin browser keeps `sessionStorage` between sessions. Clear it, or remove and re-add the images, after switching between fixture and real mode.
-- Next action: none required. Possible follow-ups are for the owner to request: the packaging-fidelity prompt improvement (needs a new bound) and the items under "Known limitations". Pushing, deployment and external messages remain unauthorized.
+- Next action: **the owner reviews the T6 redesign** (start the app with `node scripts/dev.mjs` or the owner's own commands) and the two new strings. Record the feedback in T6 and tick its last item, or fix within T6. Other follow-ups are for the owner to request: the packaging-fidelity prompt improvement (needs a new bound) and the items under "Known limitations". Pushing, deployment and external messages remain unauthorized.
 
 Fresh-session instruction:
 
@@ -678,7 +677,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 
 ## T6 — Hybrid dashboard redesign (owner request after T5, 2026-10-04)
 
-Status: active. Owner / working directory: coordinator in `v2/`; the delegate edits `v2/frontend/` only. Frontend `master` from `aabaae9`.
+Status: **awaiting owner review.** The implementation is verified and independently reviewed (PASS); frontend commit `26f22af`. Owner / working directory: coordinator in `v2/`; the delegate edited `v2/frontend/` only. Frontend `master` from `aabaae9`.
 
 **Request.** Load the shadcn skill and redesign the whole dashboard design and layout, in the style of the [Meta AI image generator](https://www.meta.ai/ai-image-generator/) and the [OpenRouter models page](https://openrouter.ai/models?variant=free) ("real app like dashboards and layouts"). Fable may be used for design work. References captured at 1440 px: `evidence/t6/references/`.
 
@@ -701,14 +700,68 @@ Status: active. Owner / working directory: coordinator in `v2/`; the delegate ed
 **Rollback.** Revert the T6 frontend commit; there are no backend or data changes.
 
 **Definition of Done.**
-- [ ] Hybrid layout at 1440 / 768 / 390 in uz and ru: no horizontal overflow, uncropped 4:5 preview, mobile navigation in a Sheet, 44 px touch targets on phones — screenshots in `evidence/t6/`.
-- [ ] Every existing state still renders and works on the fixture API. The states are: empty, uploading/uploaded/rejected, active stages with the server timer, completed (Download, Generate another, prompt with Copy, metadata, model notes), failed / refused / billing / timeout with the previous success kept, busy, interrupted, unreachable, lost, unconfirmed (Resend/Discard), not configured (mocked), and the fixture label.
-- [ ] Paid-call controls unchanged: a double click sends 1 POST; Generate is blocked while unconfirmed; a reload mid-run sends 0 POSTs; read/copy/download send 0 POSTs; there is no Enter-to-submit path into a paid call.
-- [ ] Accessibility: labelled fields, focus on the first invalid field, visible focus, keyboard file pickers, announced errors, reduced motion, `html lang`.
-- [ ] New strings exist in both uz and ru and are flagged for owner wording review.
-- [ ] `npm run check:frontend` and `tsc -p tsconfig.app.json` / `tsconfig.node.json` pass; vitest has no fewer passing tests than 111.
-- [ ] Fresh independent review with no unresolved CRITICAL/HIGH findings.
+- [x] Hybrid layout at 1440 / 768 / 390 in uz and ru: no horizontal overflow, uncropped 4:5 preview, mobile navigation in a Sheet, 44 px touch targets on phones — screenshots in `evidence/t6/`.
+- [x] Every existing state still renders and works on the fixture API. The states are: empty, uploading/uploaded/rejected, active stages with the server timer, completed (Download, Generate another, prompt with Copy, metadata, model notes), failed / refused / billing / timeout with the previous success kept, busy, interrupted, unreachable, lost, unconfirmed (Resend/Discard), not configured (mocked), and the fixture label.
+- [x] Paid-call controls unchanged: a double click sends 1 POST; Generate is blocked while unconfirmed; a reload mid-run sends 0 POSTs; read/copy/download send 0 POSTs; there is no Enter-to-submit path into a paid call.
+- [x] Accessibility: labelled fields, focus on the first invalid field, visible focus, keyboard file pickers, announced errors, reduced motion, `html lang`.
+- [x] New strings exist in both uz and ru and are flagged for owner wording review.
+- [x] `npm run check:frontend` and `tsc -p tsconfig.app.json` / `tsconfig.node.json` pass; vitest has no fewer passing tests than 111.
+- [x] Fresh independent review with no unresolved CRITICAL/HIGH findings.
 - [ ] Owner review of the redesign (pending until shown).
+
+### T6 checkpoint — hybrid redesign (2026-10-04, frontend `26f22af`)
+
+**Delegation.** `frontend-design-pro` on **Fable** (model override; the owner allowed Fable for this work), told to load `shadcn`. It reported loading the skill, running `shadcn info --json` and `shadcn docs input-group dropdown-menu collapsible sheet tooltip`, and fetching the input-group and dropdown-menu docs. The coordinator sent it one finding (the composer on the fold) and the two review findings; it fixed all three in a resumed run. Independent review: a fresh `code-reviewer`, read-only, before and after the fixes.
+
+**Built (frontend only; 51 files, +2,593 / −2,040).**
+- **Chrome.**
+  - New `app-shell/{app-nav,status-pill,language-toggle,mobile-menu}` and a rewritten `app-topbar`/`app-shell`.
+  - Top bar: logo and wordmark, Create post / Inspiration with `aria-current`, a status pill (readiness + mode) and UZ|RU. Below md, the navigation, status and language move into a Sheet.
+  - Removed: `app-sidebar`, `ui/sidebar`, `hooks/use-mobile`, and `theme-provider` (light only; it also held a `d`-key dark toggle).
+- **Create post.**
+  - DOM order is header → input panel → stage. At lg+ named grid areas put a sticky 21 rem panel on the left spanning both rows.
+  - The panel has three Collapsible sections (`input-panel`, `panel-section`, `panel-state`), each with a number/check badge and a summary. The first-invalid focus opens a collapsed section first; this is the one-line provider change.
+  - Header: an h1, context, fixture badge, toolbar (Download / Generate another or Try again with the paid hint) and a metadata row with dividers (`result-header`, `result-toolbar`, `result-meta`).
+  - Stage: a 4:5 canvas sized from the viewport (`result-canvas`, `result-stage`, `result-alerts`, `result-details`).
+  - Pill composer (`composer`, `composer-chips`, `composer-menu`, `send-button`): image chips, an auto-grow instructions textarea, a `+` menu (gallery / upload / replace), the paid or fixture notice, and a round send button that is the only Generate action.
+- **Inspiration:** a row-major masonry grid (new `hooks/use-masonry.ts`, ResizeObserver: measured row spans + `grid-column-start = i % columns + 1`). Real aspect ratios, a selected ring and badges, a floating "Use this inspiration" bar and an upload card. The same grid is used in the gallery Dialog.
+- **shadcn:** `npx shadcn add input-group dropdown-menu` (local CLI 4.21.1) created two files and skipped three identical ones. The preset, fonts and `package.json` are unchanged.
+- **Tokens (`index.css`):** primary and ring are now blue; `--success`/`--warning` dot tokens; the `.dark` block was removed. Contrast reviewed: primary-foreground on primary ≈ 5.03:1 and `text-primary` on background ≈ 5.26:1 (AA).
+- **Logic:** no change in `src/lib/**` or in the four frozen hooks (`git diff --stat` shows only the 2 i18n keys and the removed `use-mobile`).
+- **New strings (owner wording review):** `composer.attachments` "Tanlangan rasmlar" / "Выбранные изображения"; `composer.addImage` "Rasm qo‘shish yoki almashtirish" / "Добавить или заменить изображение".
+
+**Checks (coordinator re-run on the final code).** `npx tsc -p tsconfig.app.json` and `-p tsconfig.node.json` clean; root `npm run check:frontend`: lint pass, vitest **10 files / 111 tests**, build pass (JS 610.9 kB, up from 585 kB; the >500 kB advisory already existed). No `console`/`any`; the largest file is 361 lines.
+
+**Browser — delegate** (standalone Playwright + system Chrome, fixture API only; scripts in `evidence/t6/scripts/`; about 120 screenshots in `evidence/t6/`):
+- Main flow at 1440 uz, 768 ru and 390 ru: upload 201; a gallery pick sends 0 requests; **a double click on send → 1 POST**; stages and timer; completed; download 200 `image/png` 1024×1280; Copy equals the prompt; **read/copy/download 0 POSTs**; no overflow; 0 console errors.
+- **Enter in the composer or a field → 0 POSTs; there is no `<form>`.** **A reload mid-run → 0 POSTs.**
+- Refused, billing and timeout keep the previous poster downloadable. Busy and interrupted also checked.
+- Mocked and labeled: not configured, a 503 POST, 400 fields. Injected: unconfirmed → Resend (same key, 200 replay) / Discard (GETs only); unreachable and lost → Reconnect.
+- Keyboard: first-invalid focus opens the collapsed section; chips, the `+` menu and the gallery work by keyboard; Space on send gives 1 POST.
+- 390: Sheet navigation, all targets ≥44 px.
+- After the fixes: the composer is fully visible at 1440×900 and 1280×800 (send-button bottom 848/900 and 748/800 in uz completed; 863 and 773 in ru). Heading order is h1 → h2 → h3×3 → h2. Gallery tiles are row-major on the page and in the dialog; Right from tile 1 → tile 2.
+
+**Browser — coordinator** (Playwright plugin browser, fresh loads; `coord-01…06`):
+- 1440 uz: Enter in the composer sent 0 POSTs; **a double click on send sent 1 POST (202)**; active stages, chips with checks and the previous result shown.
+- 390 ru: `lang="ru"`, no overflow, **no target under 44 px**, Sheet menu with status and language.
+- 1440 ru Inspiration: masonry and the selected state.
+- After the fixes: send-button bottom 848/900, headings h1 → h2 → h3×3 → h2, gallery tiles in row-major DOM order.
+- Coordinator finding (the composer on the fold at 1440×900) was fixed by the delegate.
+
+**Independent review (fresh `code-reviewer`, read-only): PASS with 2 MEDIUM, both fixed; re-verification PASS with no findings.**
+- **Paid-call safety PASS.** Base UI `useButton` checks `disabled` before `onClick`/keyboard handlers even with `focusableWhenDisabled` (read in `node_modules`). There is no `<form>` or textarea key handler. The notice wording is mode-correct.
+- **State coverage PASS.** Every responsibility of the deleted components was traced to its new file.
+- **MEDIUM 1 — heading order** (the h1 came after four h2s): **fixed**. The header now comes first in the DOM and section titles are h3.
+- **MEDIUM 2 — gallery arrow keys vs the visual order of the CSS-columns masonry: fixed** with the row-major grid. Base UI RadioGroup moves linearly, so Down behaves like Right.
+- `use-masonry` re-check: no feedback loop (tiles use `self-start`), the observer is disconnected on cleanup, and there is no SSR concern.
+
+**Not verified / limits.**
+- No real-mode (paid) run of the redesign; not configured and 400 fields were mocked only.
+- Not every state was captured in all 6 width × locale combinations.
+- Safari auto-grow fallback, Firefox, screen-reader speech and OS drag-and-drop were not checked.
+- The native file dialog opened from the `+` menu cannot be observed headless; the menu item shares its code with the Replace buttons, which were tested.
+- The bundle grew by 26 kB.
+- The owner's dev servers stay stopped until the owner restarts them.
 
 ## Completion matrix
 
@@ -770,6 +823,7 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | Owner accepted the live connected-app result `abcc502c…` and approved the dashboard and uz/ru wording as is | Owner answers in the T5 session |
 | 2026-10-04 | Favicon kept with `type="image/png"` (frontend `aabaae9`); Russian keeps the system fallback font for this release | Owner answers in the T5 session; closes the favicon and font items |
 | 2026-10-04 | Stale browser session across fixture/real mode (cached fixture image shown as uploaded; Generate gets `400 unknown_asset`, no charge) accepted as LOW with a README note | Found by the coordinator in T5; no paid-call risk |
+| 2026-10-04 | T6 redesign: hybrid layout, no history, light only with the current fonts; Fable allowed for design work (lifts the earlier "exclude Fable" preference); primary colour changed to blue (AA-checked) | Owner answers in the T6 session; colour choice by the design delegate, reviewed |
 | 2026-10-04 | **Prompt model switched from `gpt-6-luna` to `gpt-6-astra`** in the ignored `backend/.env` (`OPENAI_PROMPT_MODEL`, 15:33). No code change; the image model and settings are unchanged. The owner runs the paid test clicks in the app. | Owner request after T5. [Model page](https://developers.openai.com/api/docs/models/gpt-6-astra), read 2026-10-04: text+image input, Responses API, structured outputs, reasoning `low`…`max` (the app sends `medium`), **$10/M input, $1/M cached, $50/M output** (Luna: $0.10/$0.50). Estimated prompt call ≈$0.06–0.11 at the T5 token counts, so one app run ≈$0.12–0.17. The offline spike dry run was blocked by the session's permission classifier, so the switch is unverified until a run records `settings.promptModel`. Takes effect only after the API restarts; the API started at 15:25 still uses Luna. Owner run `101b1fc6…` (15:27, Luna) was made outside this record. |
 
 ## Evidence and final handoff
@@ -839,3 +893,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 
 **Next action.** None required. Follow-ups are for the owner to request, each as a separate task: the packaging-fidelity prompt improvement (new bound), a Russian live sample, a Cyrillic font, remembering the UI language, and pushing to a remote (needs explicit authorization).
 - 2026-10-04 Post-T5 tests with the prompt model `gpt-6-astra` (docs only; no code change). Owner runs: `101b1fc6` (Luna, ≈$0.068) and `5d557de9` (Astra, ≈$0.160). Both used identical Oqtepa lavash inputs with gallery `fruit-cutting`. The owner also ran the Astra prompt in ChatGPT for comparison (`genImage/results/`). **Claude run `0b9614ae-eb41-4730-b2e2-c0bf18294501`**, on the owner's explicit request for one paid call: the perfume PNG, gallery `diagonal-bottle`, a Russian brief and copy `Rose Eau de Parfum` / `Скидка 20%`. Astra + Sunburst high; 46.6 s; ≈$0.120; PNG 1024×1280. **This is the first live Cyrillic poster: the copy is exact.** The product name was split across two lines (wording unchanged). Notes and the final prompt: `genImage/results/claude-run-ru-perfume-0b9614ae.md`. Improvement options are under discussion with the owner.
+- 2026-10-04 T6 hybrid dashboard redesign (`frontend-design-pro` on Fable + `shadcn` skill; coordinator review, one coordinator finding; independent `code-reviewer` PASS with 2 MEDIUM, both fixed and re-verified PASS). Frontend `26f22af`: top bar, collapsible left input panel, header toolbar and metadata row, 4:5 canvas, pill composer with the send button as Generate, row-major masonry gallery; light only; logic unchanged. tsc / lint / vitest 111 / build pass. Fixture-only browser checks at 1440/768/390 in uz/ru: a double click sends 1 POST, Enter sends 0, a reload mid-run sends 0, read/copy/download send 0, no overflow, 44 px targets. Evidence `v2/evidence/t6/`. **No paid calls.** Owner review pending.
