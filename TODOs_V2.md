@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: **T0–T5 complete (2026-10-04). Limited release implemented, verified and handed off locally.** T5: live connected-app run `abcc502c-e5dd-493b-8cb8-511093a08130` (PNG 1024×1280) accepted by the owner; the dashboard and uz/ru wording were approved by the owner; independent review PASS. The EVOS packaging-text defect stays recorded (not approved for publication). Nothing pushed or deployed.
+Status: **T0–T5 complete (2026-10-04). Limited release implemented, verified and handed off locally.** **T6 (owner-requested hybrid dashboard redesign) active.** T5: live connected-app run `abcc502c-e5dd-493b-8cb8-511093a08130` (PNG 1024×1280) accepted by the owner; the dashboard and uz/ru wording were approved by the owner; independent review PASS. The EVOS packaging-text defect stays recorded (not approved for publication). Nothing pushed or deployed.
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -675,6 +675,40 @@ Requirements: V2-08, V2-09 and remaining criteria.
 **`dev.mjs` in real mode (V2-01).** `node scripts/dev.mjs` in tmux started the API (`nest start --watch`, api mode, `genimage_v2`) and Vite on 5173. Through the proxy, `/api/config` returned `ready`/`api` and `/latest` returned the live run, still completed after the restart. GETs only. One Ctrl+C stopped both processes, and both ports were free afterwards. Log: `evidence/t5/dev-mjs-real-console.txt`.
 
 **README.** Added the note about switching between fixture and real mode. The setup, run, check and limit sections were otherwise already complete.
+
+## T6 — Hybrid dashboard redesign (owner request after T5, 2026-10-04)
+
+Status: active. Owner / working directory: coordinator in `v2/`; the delegate edits `v2/frontend/` only. Frontend `master` from `aabaae9`.
+
+**Request.** Load the shadcn skill and redesign the whole dashboard design and layout, in the style of the [Meta AI image generator](https://www.meta.ai/ai-image-generator/) and the [OpenRouter models page](https://openrouter.ai/models?variant=free) ("real app like dashboards and layouts"). Fable may be used for design work. References captured at 1440 px: `evidence/t6/references/`.
+
+**Owner decisions (2026-10-04, answers in this session):**
+- **Hybrid layout.** OpenRouter-style app chrome: a top bar with the nav, OpenAI status and UZ|RU, plus a compact left input panel with collapsible Product / Inspiration / Details sections and toolbar actions. Meta-style creative core: a large 4:5 result canvas and a pill composer for the creative instructions, with image chips and a send button.
+- **No history.** The PRD scope stays unchanged.
+- **Light theme only. Keep Outfit and Space Grotesk**; Russian keeps the fallback font.
+- **The coordinator may stop the owner's dev servers for testing.** The owner's API (3001) and Vite (5173) were stopped with SIGTERM at about 16:55; no generation was active. The owner restarts them afterwards.
+- **Fable allowed:** the earlier "exclude Fable" preference is lifted for this design work.
+
+**Out of scope.** Backend and API changes; new features (history, prompt presets, search); changing the generation, paid-call, session or upload logic; a preset switch or a font change; the prompt-template improvements (`PROMPT_IMPROVEMENT_LESSONS.md` is untracked, not part of T6).
+
+**Plan.**
+1. Delegate to `frontend-design-pro` on Fable with the shadcn skill: a presentation-layer rewrite in `frontend/src/` only. Keep `src/lib/**` and the hooks' behaviour.
+2. The coordinator reviews the diff and reruns the gates.
+3. The coordinator runs a browser pass on the fixture API.
+4. A fresh independent review checks paid-call gating, accessibility and regressions.
+5. Fix findings, commit the frontend, update this file and commit the docs.
+
+**Rollback.** Revert the T6 frontend commit; there are no backend or data changes.
+
+**Definition of Done.**
+- [ ] Hybrid layout at 1440 / 768 / 390 in uz and ru: no horizontal overflow, uncropped 4:5 preview, mobile navigation in a Sheet, 44 px touch targets on phones — screenshots in `evidence/t6/`.
+- [ ] Every existing state still renders and works on the fixture API. The states are: empty, uploading/uploaded/rejected, active stages with the server timer, completed (Download, Generate another, prompt with Copy, metadata, model notes), failed / refused / billing / timeout with the previous success kept, busy, interrupted, unreachable, lost, unconfirmed (Resend/Discard), not configured (mocked), and the fixture label.
+- [ ] Paid-call controls unchanged: a double click sends 1 POST; Generate is blocked while unconfirmed; a reload mid-run sends 0 POSTs; read/copy/download send 0 POSTs; there is no Enter-to-submit path into a paid call.
+- [ ] Accessibility: labelled fields, focus on the first invalid field, visible focus, keyboard file pickers, announced errors, reduced motion, `html lang`.
+- [ ] New strings exist in both uz and ru and are flagged for owner wording review.
+- [ ] `npm run check:frontend` and `tsc -p tsconfig.app.json` / `tsconfig.node.json` pass; vitest has no fewer passing tests than 111.
+- [ ] Fresh independent review with no unresolved CRITICAL/HIGH findings.
+- [ ] Owner review of the redesign (pending until shown).
 
 ## Completion matrix
 
