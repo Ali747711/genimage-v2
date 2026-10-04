@@ -1,0 +1,10 @@
+HTTP/1.1 200 OK
+Cache-Control: no-store
+X-Content-Type-Options: nosniff
+Content-Type: image/png
+Content-Disposition: attachment; filename="genimage-20261004-060932-abcc502c.png"
+Content-Length: 1525349
+Date: Sun, 04 Oct 2026 06:10:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

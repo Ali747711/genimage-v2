@@ -1,0 +1,21 @@
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [NestFactory] Starting Nest application...
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [InstanceLoader] AppModule dependencies initialized +20ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [InstanceLoader] DatabaseModule dependencies initialized +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [InstanceLoader] OpenAIModule dependencies initialized +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [InstanceLoader] PublicConfigModule dependencies initialized +281ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [InstanceLoader] AssetsModule dependencies initialized +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [InstanceLoader] GenerationsModule dependencies initialized +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RoutesResolver] AssetsController {/api/assets}: +4ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/assets, POST} route +3ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/assets/:id, GET} route +1ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RoutesResolver] GenerationsController {/api/generations}: +1ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/generations, POST} route +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/generations/latest, GET} route +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/generations/:id, GET} route +1ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/generations/:id/download, GET} route +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RoutesResolver] PublicConfigController {/api/config}: +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [RouterExplorer] Mapped {/api/config, GET} route +0ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [DatabaseService] Connected to database "genimage_v2"
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [NestApplication] Nest application successfully started +59ms
+[Nest] 10747  - 04/10/2026, 3:06:13 pm     LOG [Bootstrap] API (api mode) listening on http://127.0.0.1:3001/api
+[Nest] 10747  - 04/10/2026, 3:09:32 pm     LOG [GenerationRunnerService] Generation abcc502c-e5dd-493b-8cb8-511093a08130 completed

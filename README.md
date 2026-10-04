@@ -66,3 +66,6 @@ against any other database. Do not run them while the fixture API is running; bo
   `409 busy`. If the process stops mid-request, the next start marks it `interrupted` and never replays it.
 - No automatic retries of OpenAI calls. A timeout means the outcome (and the charge) is unknown.
 - Images live under `backend/.data/` and are never deleted automatically; clean up manually if needed.
+- Fixture and real mode use different databases. After switching modes, open a new tab or remove and
+  re-add both images: a restored tab can still show a cached fixture image as uploaded, and Generate then
+  answers `400 unknown_asset` (no OpenAI call).
