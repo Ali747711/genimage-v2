@@ -1,0 +1,43 @@
+{
+  "_note": "T7 v2 test briefs: identical to the v1 Luna baselines. Image model and settings fixed (gpt-image-2.5-sunburst, 1024x1280, high, png). One Generate each, no retries. Bound: 3 runs, <= $0.40.",
+  "runs": [
+    {
+      "key": "lavash",
+      "v1Baseline": "101b1fc6-aa17-47d6-a97a-02d52a6446fe",
+      "product": "inputs/lavash-product.png",
+      "inspiration": { "galleryId": "fruit-cutting" },
+      "seller": {
+        "productName": "1+1 set Tovuqli Kichik lavash",
+        "exactText": "Bizda yangi taklif 1+1 tovuqli kichik lavash",
+        "creativeInstructions": "instagram marketing post uchun yangi, creative post image",
+        "posterLanguage": "uz"
+      }
+    },
+    {
+      "key": "evos",
+      "v1Baseline": "spike run 20261004T042440Z-evos (evidence/t2/runs/)",
+      "product": "inputs/evos-product.jpeg",
+      "inspiration": { "upload": "inputs/evos-inspiration-basket.jpg" },
+      "seller": {
+        "productName": "Double Seti",
+        "productDetails": "2 ta wrap, 2 ta kartoshka, 2 ta Pepsi, 2 ta sous.",
+        "exactText": "EVOS YANGILIK! Double Seti\n2 TA WRAP + 2 TA KARTOSHKA + 2 TA PEPSI + 2 TA SOUS",
+        "creativeInstructions": "Use this bicycle-basket composition with EVOS green brand colors; put the full set in the basket.",
+        "posterLanguage": "uz"
+      }
+    },
+    {
+      "key": "perfume-mirror",
+      "v1Baseline": "abcc502c-e5dd-493b-8cb8-511093a08130",
+      "product": "inputs/perfume-product.png",
+      "inspiration": { "galleryId": "oval-mirror" },
+      "seller": {
+        "productName": "Rose Eau de Parfum",
+        "productDetails": "Pink glass perfume bottle with a silver spray collar and a clear square cap.",
+        "exactText": "Rose Eau de Parfum\n20% chegirma",
+        "creativeInstructions": "Adapt the mirror concept from the inspiration: our perfume reflected in an oval standing mirror on a soft pink set with warm window light. Elegant, feminine editorial mood.",
+        "posterLanguage": "uz"
+      }
+    }
+  ]
+}

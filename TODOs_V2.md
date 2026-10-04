@@ -48,7 +48,7 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
   - Start servers in tmux with direct commands (a global hook blocks command text containing the npm dev-script phrase): `node scripts/dev.mjs` (real) or `node scripts/dev.mjs --fixture`.
   - Real mode sends a paid request on every Generate. Do not run backend e2e tests while the fixture API is running (they share `genimage_v2_test`).
   - The Playwright plugin browser keeps `sessionStorage` between sessions. Clear it, or remove and re-add the images, after switching between fixture and real mode.
-- Next action: **the owner reviews the T6 redesign** (start the app with `node scripts/dev.mjs` or the owner's own commands) and the two new strings. Record the feedback in T6 and tick its last item, or fix within T6. Other follow-ups are for the owner to request: the packaging-fidelity prompt improvement (needs a new bound) and the items under "Known limitations". Pushing, deployment and external messages remain unauthorized.
+- Next action: **the owner reviews the T7 outputs** (`genImage/results/t7-prompt-v2-v3-comparison.md`) and answers the open T7 questions. T6 owner review stays deferred. Previously: the owner reviews the T6 redesign (start the app with `node scripts/dev.mjs` or the owner's own commands) and the two new strings. Record the feedback in T6 and tick its last item, or fix within T6. Other follow-ups are for the owner to request: the packaging-fidelity prompt improvement (needs a new bound) and the items under "Known limitations". Pushing, deployment and external messages remain unauthorized.
 
 Fresh-session instruction:
 
@@ -765,7 +765,7 @@ Status: **owner review deferred by the owner (2026-10-04: "design improvements l
 
 ## T7 — Prompt contract v2 for better outputs (owner request, 2026-10-04)
 
-Status: active. Coordinator in `v2/`; the backend delegate edits `v2/backend/` only. Backend `master` from `93376f2`. T6 owner review is **deferred by the owner** ("design improvements later").
+Status: **implemented, reviewed and live-tested (v3, backend `f5f0a65`); owner preference pending.** Coordinator in `v2/`; the backend delegate edited `v2/backend/` only. Backend `master` from `93376f2`. T6 owner review is **deferred by the owner** ("design improvements later").
 
 **Request.** Improve the prompt preparation so the app generates better advertisements. Inputs: [PROMPT_IMPROVEMENT_LESSONS.md](PROMPT_IMPROVEMENT_LESSONS.md) (owner/Codex guidance; tracked as a T7 input on the owner's decision), the post-T5 run comparisons (`genImage/results/`), the Codex results review, and the EVOS packaging defect.
 
@@ -791,7 +791,7 @@ Status: active. Coordinator in `v2/`; the backend delegate edits `v2/backend/` o
 **Rollback.** Revert the backend commit (the template version is stamped on every run).
 
 **Definition of Done.**
-- [ ] `prompt-contract.v2` covers:
+- [x] `prompt-contract.v2` covers (now v3):
   - art direction in the lessons-file order (hero → composition → material interaction → supporting elements → palette → lighting → typography), stated concretely;
   - keeping the reference's defining features;
   - purposeful scene detail instead of blanket minimalism;
@@ -801,10 +801,57 @@ Status: active. Coordinator in `v2/`; the backend delegate edits `v2/backend/` o
   - a designed typography treatment;
   - the wrapping rule in both the prompt instructions and the server copy section.
   The exact copy is still appended verbatim.
-- [ ] The backend gates pass (tsc, eslint, jest, e2e); tests cover the v2 rules and the verbatim copy.
-- [ ] The independent review finds no unresolved contradictions or HIGH findings.
-- [ ] 3 live v2 runs within the bound (≤ $0.40), each with its generation ID, final prompt, usage and cost recorded; outputs and the v1/v2 comparison saved in `genImage/results/`.
+- [x] The backend gates pass (tsc, eslint, jest, e2e); tests cover the v2 rules and the verbatim copy.
+- [x] The independent review finds no unresolved contradictions or HIGH findings.
+- [x] 3 live v2 runs within the bound (≤ $0.40), each with its generation ID, final prompt, usage and cost recorded; outputs and the v1/v2 comparison saved in `genImage/results/`. Caveat: run 1 used `max` image quality, so the lavash pair is confounded and v3 is not checked live on lavash.
 - [ ] Owner preference recorded per input (v1 vs v2), with defects listed and not dismissed.
+
+### T7 checkpoint — prompt contract v3 (2026-10-04, backend `f5f0a65`)
+
+**Delegation.** `general-purpose` agent; it reported loading `ali-nestjs` (naming and layering only). Independent review: a fresh `code-reviewer`, read-only, three passes:
+- v2: PASS with 1 HIGH, 2 MEDIUM and 1 LOW, all fixed;
+- re-check: PASS;
+- v3 change: PASS.
+
+**Built.** `backend/src/libs/openai/prompt-contract.ts` and its spec only; the two spike specs now use the version constant.
+- **v2** (`df12e59`):
+  - analyse image 2's 2–4 defining features first;
+  - concrete art direction in the lessons-file order, with two examples marked "examples only";
+  - purposeful detail instead of blanket minimalism;
+  - hero, count and combo identity protection;
+  - packaging text kept only as printed, and unreadable micro-print never replaced with new legible words;
+  - confirmed facts only;
+  - a designed typography treatment;
+  - one shared `COPY_WRAPPING_RULE` in both the instructions and the exact-copy section ("same line breaks" removed);
+  - legibility scoped to the promotional copy;
+  - one packaging sentence in each copy section.
+- **v3** (`f5f0a65`): supporting details must never look like extra menu items, sides, portions, drinks or dips; ingredients appear only as part of the product; decoration is non-food only; step 9 adds "no extra food portions, sides, drinks or products beyond the offer".
+- Instructions are 7,363 characters (test ceiling 7,500). The schema, service, config and fixture client are unchanged.
+
+**Checks (coordinator re-run).** tsc, eslint 0/0, jest 41 suites / 391 tests, e2e 6 / 73, build pass.
+
+**Live runs** (app, real mode, Luna, briefs and inputs as the v1 baselines; `evidence/t7/briefs.json`, `evidence/t7/inputs/`):
+
+| Run | Template | Quality | Time | Est. cost |
+| --- | --- | --- | --- | --- |
+| `30825b56` lavash | v2 | **max** | 106 s | $0.208 |
+| `4006a7e7` EVOS | v3 | high | 52 s | $0.064 |
+| `67a01428` perfume | v3 | high | 42 s | $0.062 |
+
+Total ≈ **$0.333** of $0.40. Final prompts are in `evidence/t7/`; outputs and the comparison are in `genImage/results/t7-*` and `results/t7-prompt-v2-v3-comparison.md`.
+
+**Coordinator observations (not owner acceptance).**
+- **EVOS: clearly better than v1.** It keeps the rider viewpoint with hands on the handlebars and the flat green backdrop. **No invented packaging text**: the cartons read only "EVOS®" and the sauce micro-print stays unreadable. The counts (2 of each) and the exact copy are correct.
+- **Perfume: mixed.** Better typography and a more plausible reflection placement, but a sparser scene than v1 (no roses).
+- **Lavash v2: confounded by `max`.** It is richer, but added side fries and a sauce dish (fixed by v3; not live-checked on lavash).
+
+**Open for the owner:**
+- preference per input;
+- `max` vs `high` (about 3× image cost);
+- whether confirmed-flavour garnish is allowed for single products;
+- whether to push props when the brief names a mood.
+
+**Running service owned by this session:** tmux `t7-api` (real API, v3, `high`) on 3001, serving the owner's Vite on 5173. The owner's own API is stopped. Stop it with `tmux kill-session -t t7-api` before restarting your own.
 
 ## Completion matrix
 
@@ -866,6 +913,9 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | Owner accepted the live connected-app result `abcc502c…` and approved the dashboard and uz/ru wording as is | Owner answers in the T5 session |
 | 2026-10-04 | Favicon kept with `type="image/png"` (frontend `aabaae9`); Russian keeps the system fallback font for this release | Owner answers in the T5 session; closes the favicon and font items |
 | 2026-10-04 | Stale browser session across fixture/real mode (cached fixture image shown as uploaded; Generate gets `400 unknown_asset`, no charge) accepted as LOW with a README note | Found by the coordinator in T5; no paid-call risk |
+| 2026-10-04 | **GitHub: private repo [Ali747711/genimage-v2](https://github.com/Ali747711/genimage-v2) holds a combined export.** The docs, frontend and backend histories are merged under `frontend/` and `backend/` on the local docs branch `combined-export` (`7bdff4d`), pushed as `main` (32 commits; verified PRIVATE; no secrets in history). **The local repos stay separate**, because another session works in worktrees of all three (`feat/creative-upgrade` under `genImage/upgrade-worktrees/`). Later pushes happen only on the owner's request: re-export by merging the new commits into `combined-export`. | Owner decisions in the T7 session ("one combined repo", "push combined export", "ask me each time"). This deviates from PRD §9.3 "no monorepo conversion" for the remote copy only. |
+| 2026-10-04 | **Incident (coordinator error):** during a first, local conversion attempt the coordinator moved `frontend/.git` and `backend/.git` into a backup without running `git worktree list` in those repos. That broke the other session's `upgrade-worktrees/{frontend,backend}` links for about 3 minutes (18:38–18:41). They were restored by moving the folders back; the worktrees and their uncommitted changes were intact. The outer docs `main` was reset to `4c12887`, and the combined commits were kept on `combined-export`. Backups: `genImage/.git-backup-20261004/`. | Lesson: check `git worktree list` in every repo before moving or restructuring its `.git`. |
+| 2026-10-04 | T7: the owner's dev servers (restarted by the owner at 18:15, `nest start --watch`) were stopped again at 18:27 with approval, so the watch process would not reload half-edited backend code. The `.env` prompt model had already been set back to `gpt-6-luna` at 16:41 by someone else. Owner run `a8fc75b9` (lavash, v1, Luna) at 18:16. | Owner answer in the T7 session |
 | 2026-10-04 | T6 redesign: hybrid layout, no history, light only with the current fonts; Fable allowed for design work (lifts the earlier "exclude Fable" preference); primary colour changed to blue (AA-checked) | Owner answers in the T6 session; colour choice by the design delegate, reviewed |
 | 2026-10-04 | **Prompt model switched from `gpt-6-luna` to `gpt-6-astra`** in the ignored `backend/.env` (`OPENAI_PROMPT_MODEL`, 15:33). No code change; the image model and settings are unchanged. The owner runs the paid test clicks in the app. | Owner request after T5. [Model page](https://developers.openai.com/api/docs/models/gpt-6-astra), read 2026-10-04: text+image input, Responses API, structured outputs, reasoning `low`…`max` (the app sends `medium`), **$10/M input, $1/M cached, $50/M output** (Luna: $0.10/$0.50). Estimated prompt call ≈$0.06–0.11 at the T5 token counts, so one app run ≈$0.12–0.17. The offline spike dry run was blocked by the session's permission classifier, so the switch is unverified until a run records `settings.promptModel`. Takes effect only after the API restarts; the API started at 15:25 still uses Luna. Owner run `101b1fc6…` (15:27, Luna) was made outside this record. |
 
@@ -937,3 +987,10 @@ Append concise entries here: date, environment/revision, command or review, pass
 **Next action.** None required. Follow-ups are for the owner to request, each as a separate task: the packaging-fidelity prompt improvement (new bound), a Russian live sample, a Cyrillic font, remembering the UI language, and pushing to a remote (needs explicit authorization).
 - 2026-10-04 Post-T5 tests with the prompt model `gpt-6-astra` (docs only; no code change). Owner runs: `101b1fc6` (Luna, ≈$0.068) and `5d557de9` (Astra, ≈$0.160). Both used identical Oqtepa lavash inputs with gallery `fruit-cutting`. The owner also ran the Astra prompt in ChatGPT for comparison (`genImage/results/`). **Claude run `0b9614ae-eb41-4730-b2e2-c0bf18294501`**, on the owner's explicit request for one paid call: the perfume PNG, gallery `diagonal-bottle`, a Russian brief and copy `Rose Eau de Parfum` / `Скидка 20%`. Astra + Sunburst high; 46.6 s; ≈$0.120; PNG 1024×1280. **This is the first live Cyrillic poster: the copy is exact.** The product name was split across two lines (wording unchanged). Notes and the final prompt: `genImage/results/claude-run-ru-perfume-0b9614ae.md`. Improvement options are under discussion with the owner.
 - 2026-10-04 T6 hybrid dashboard redesign (`frontend-design-pro` on Fable + `shadcn` skill; coordinator review, one coordinator finding; independent `code-reviewer` PASS with 2 MEDIUM, both fixed and re-verified PASS). Frontend `26f22af`: top bar, collapsible left input panel, header toolbar and metadata row, 4:5 canvas, pill composer with the send button as Generate, row-major masonry gallery; light only; logic unchanged. tsc / lint / vitest 111 / build pass. Fixture-only browser checks at 1440/768/390 in uz/ru: a double click sends 1 POST, Enter sends 0, a reload mid-run sends 0, read/copy/download send 0, no overflow, 44 px targets. Evidence `v2/evidence/t6/`. **No paid calls.** Owner review pending.
+- 2026-10-04 T7 backend v2 committed as `df12e59` (`general-purpose` + `ali-nestjs`). The independent review found 1 HIGH: the micro-print rule conflicted with the unscoped "no illegible lettering", which risked invented legible packaging text. It also found 2 MEDIUM and 1 LOW. All were fixed; the re-review passed. Gates: tsc, eslint, jest 390, e2e 73, build.
+- 2026-10-04 T7 paid run 1/3: **`30825b56-c6f8-46bc-9694-e95b0519cdaa`** (lavash, `fruit-cutting`, brief as baseline `101b1fc6`, v2, Luna). **Image quality was `max`, not `high`.** Someone changed `.env` `OPENAI_IMAGE_QUALITY` to `max` around 18:46. The coordinator checked only the prompt model before the click: process gap. Results: 106.4 s; image output 6,119 tokens; **≈$0.208** (prompt $0.0013 + image $0.206); PNG 1024×1280.
+  - Pass: the copy is exact, the counts are 2+2, every sleeve and logo is visible, and condensation and an apron make the scene richer.
+  - **Defect:** the prompt model asked for "a small, neat scattering of matching fries … and a restrained hint of sauce" ("drawn only from the visible product"). The image shows loose side fries and a sauce dish, which read as extra items in the offer.
+  - Owner decisions: quality back to `high` within the $0.40 bound (remaining $0.19, 2 runs ≈ $0.14), and fix the gap first as `prompt-contract.v3`. The owner's watch API was stopped again at 19:01 (approved; no active run). `.env` quality was set to `high` (backup kept privately).
+  - Owner's own draft-v2 runs (not part of the comparison): `09897be5` (`stacked-cups`, high), `569780d2` and `0363f959` (`plinth-lineup`; the second at max).
+  - Output and final prompt: `genImage/results/t7-v2-lavash-30825b56.png`, `evidence/t7/final-prompt-lavash-30825b56.txt`.
