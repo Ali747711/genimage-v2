@@ -15,23 +15,49 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { HTML_LANG, isLocale, LOCALE_AUTONYMS, LOCALES } from "@/lib/i18n"
+import type { GenerationController } from "@/hooks/use-generation"
+import {
+  HTML_LANG,
+  isLocale,
+  LOCALE_AUTONYMS,
+  LOCALES,
+  type Messages,
+} from "@/lib/i18n"
 import { pageHref, type PageId } from "@/lib/pages"
 
 import { NAV_ITEMS } from "./nav-items"
 
 const LANGUAGE_LABEL_ID = "ui-language-label"
 
-/** OpenAI readiness in words; fixture mode is never shown as "ready". */
+type StatusCopy = Messages["status"]
+
+/** Title and detail for the current server state, most urgent first. */
+function statusLines(
+  generation: GenerationController,
+  copy: StatusCopy
+): [string, string] {
+  const { connection } = generation
+  if (connection === "loading") return [copy.connecting, copy.connectingDetail]
+  if (connection === "unreachable") {
+    return [copy.unreachable, copy.unreachableDetail]
+  }
+  if (connection === "lost") return [copy.lost, copy.lostDetail]
+  if (generation.readiness === "not_configured") {
+    return [copy.notConfigured, copy.notConfiguredDetail]
+  }
+  return generation.mode === "fixture"
+    ? [copy.previewMode, copy.previewDetail]
+    : [copy.ready, copy.readyDetail]
+}
+
+/**
+ * Server readiness and mode in words, from `/api/config`. Fixture mode is
+ * never shown as "ready", and the mode line is always visible once known.
+ */
 function ReadinessStatus() {
   const { t } = useLocale()
   const { generation } = useCreatePost()
-  const [title, detail] =
-    generation.readiness === "not_configured"
-      ? [t.status.notConfigured, t.status.notConfiguredDetail]
-      : generation.mode === "fixture"
-        ? [t.status.previewMode, t.status.previewDetail]
-        : [t.status.ready, t.status.readyDetail]
+  const [title, detail] = statusLines(generation, t.status)
 
   return (
     <div className="flex items-start gap-2 text-xs/relaxed">
@@ -45,6 +71,11 @@ function ReadinessStatus() {
       <p className="flex min-w-0 flex-col">
         <span className="font-medium">{title}</span>
         <span className="text-muted-foreground">{detail}</span>
+        {generation.mode && (
+          <span className="text-muted-foreground">
+            {t.status.mode(t.status.modes[generation.mode])}
+          </span>
+        )}
       </p>
     </div>
   )

@@ -69,7 +69,7 @@ export function InspirationStep() {
         chooseLabel={copy.choose}
         previewAlt={copy.previewAlt}
         slot={inspiration}
-        reservedBytes={product.upload?.file.size ?? 0}
+        reservedBytes={product.upload?.bytes ?? 0}
         requiredError={missing ? copy.required : null}
         external={
           galleryImage

@@ -1,106 +1,222 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useReducer, useRef } from "react"
 
-import type { FixtureScenario } from "@/lib/generation/fixture-client"
+import { buildGenerationRequest } from "@/lib/api/generation-request"
+import { pollGeneration } from "@/lib/generation/poller"
+import { unresolvedPending } from "@/lib/generation/recovery"
+import {
+  canGenerate,
+  canResend,
+  generationReducer,
+  INITIAL_GENERATION_STATE,
+  isBlockedByUnconfirmed,
+  isBusy,
+  watchedId,
+  type Connection,
+  type SubmitNotice,
+} from "@/lib/generation/state"
+import {
+  createSubmission,
+  sendSubmission,
+  type PendingStore,
+} from "@/lib/generation/submission"
 import {
   isActiveStage,
+  type AppMode,
   type Generation,
   type GenerationClient,
-  type GenerationEvent,
   type GenerationInput,
   type Readiness,
-  type SubmitRefusal,
+  type Submission,
 } from "@/lib/generation/types"
 import { toResultView, type ResultView } from "@/lib/generation/view"
 
-/** Mirrors `GET /api/generations/latest` plus client-side submit feedback. */
-interface GenerationState {
-  latest: Generation | null
-  lastSuccess: Generation | null
-  refusal: SubmitRefusal | null
-  readiness: Readiness
-}
-
 export interface GenerationController {
-  mode: GenerationClient["mode"]
-  readiness: Readiness
-  refusal: SubmitRefusal | null
+  connection: Connection
+  reconnecting: boolean
+  /** Null until `/api/config` has been read. */
+  mode: AppMode | null
+  readiness: Readiness | null
+  notice: SubmitNotice | null
   view: ResultView
+  /** A request is being sent, awaited or run. */
   isActive: boolean
-  /** Returns false when the request was not sent (already running, disabled). */
+  /** False while a submission is unconfirmed: Resend or Discard first. */
+  canGenerate: boolean
+  canRetrySend: boolean
+  /** Generate is off only because a submission is unconfirmed. */
+  blockedByUnconfirmed: boolean
+  /** Sends a new request (new key). False when it was not sent. */
   start: (input: GenerationInput) => boolean
-  /** Dev-only: replaces the whole state with a fixture snapshot. */
-  applyScenario: (scenario: FixtureScenario) => void
+  /** Resends the unconfirmed submission with its original key and body. */
+  retrySend: () => boolean
+  /** Forgets the unconfirmed submission, then re-reads config and latest (GETs only). */
+  discardPending: () => void
+  /** Read-only: re-reads config/latest or the followed request. */
+  reconnect: () => void
 }
 
-function isRunning(generation: Generation | null): boolean {
-  return generation !== null && isActiveStage(generation.status)
+export interface RecoveryStore extends PendingStore {
+  readPending(): Submission | null
 }
 
-export function useGeneration(client: GenerationClient): GenerationController {
-  const [state, setState] = useState<GenerationState>(() => ({
-    latest: null,
-    lastSuccess: null,
-    refusal: null,
-    readiness: client.readiness,
-  }))
-  const stopRef = useRef<(() => void) | null>(null)
+/**
+ * The generation flow against the local API: load config and the latest
+ * request, submit with an idempotency key, then poll only while active.
+ * Nothing here sends a POST except an explicit Generate or retry click.
+ */
+export function useGeneration(
+  client: GenerationClient,
+  store: RecoveryStore
+): GenerationController {
+  const [state, dispatch] = useReducer(
+    generationReducer,
+    INITIAL_GENERATION_STATE
+  )
+  const stopPollRef = useRef<(() => void) | null>(null)
+  const loadRef = useRef<AbortController | null>(null)
   // Set synchronously on submit so a double click cannot send two requests
   // before React re-renders the disabled button.
   const inFlightRef = useRef(false)
+  const disposedRef = useRef(false)
 
-  useEffect(() => () => stopRef.current?.(), [])
+  const stopPolling = useCallback(() => {
+    stopPollRef.current?.()
+    stopPollRef.current = null
+  }, [])
 
-  const handleEvent = useCallback((event: GenerationEvent) => {
-    if (event.type === "refused") {
-      inFlightRef.current = false
-      setState((current) => ({
-        ...current,
-        refusal: event.reason,
-        readiness:
-          event.reason === "not_configured"
-            ? "not_configured"
-            : current.readiness,
-      }))
+  const receive = useCallback((generation: Generation) => {
+    inFlightRef.current = isActiveStage(generation.status)
+    dispatch({ type: "generation_received", generation })
+  }, [])
+
+  const watch = useCallback(
+    (id: string, immediate: boolean) => {
+      stopPolling()
+      if (disposedRef.current) return
+      stopPollRef.current = pollGeneration({
+        id,
+        immediate,
+        fetchGeneration: client.getGeneration,
+        onUpdate: receive,
+        onLost: () => dispatch({ type: "connection_lost" }),
+      })
+    },
+    [client, receive, stopPolling]
+  )
+
+  const load = useCallback(async () => {
+    loadRef.current?.abort()
+    const controller = new AbortController()
+    loadRef.current = controller
+    const { signal } = controller
+
+    const config = await client.loadConfig(signal)
+    if (signal.aborted) return
+    const latest = config.ok ? await client.loadLatest(signal) : null
+    if (signal.aborted) return
+    if (!config.ok || !latest?.ok) {
+      dispatch({ type: "load_failed" })
       return
     }
-    const { generation } = event
-    inFlightRef.current = isRunning(generation)
-    setState((current) => ({
-      ...current,
-      latest: generation,
-      lastSuccess:
-        generation.status === "completed" ? generation : current.lastSuccess,
-    }))
-  }, [])
+
+    const stored = store.readPending()
+    const pending = unresolvedPending(stored, latest.data.latest)
+    if (stored && !pending) store.clearPending()
+    const current = latest.data.latest
+    const running = current !== null && isActiveStage(current.status)
+    inFlightRef.current = running
+    dispatch({
+      type: "load_succeeded",
+      server: config.data,
+      latest: current,
+      lastSuccess: latest.data.lastSuccess,
+      pending,
+    })
+    if (running) watch(current.id, false)
+  }, [client, store, watch])
+
+  useEffect(() => {
+    disposedRef.current = false
+    void load()
+    return () => {
+      disposedRef.current = true
+      loadRef.current?.abort()
+      stopPolling()
+    }
+  }, [load, stopPolling])
+
+  const send = useCallback(
+    async (submission: Submission) => {
+      dispatch({ type: "send_started", submission })
+      const outcome = await sendSubmission(client, store, submission)
+      if (disposedRef.current) return
+      dispatch({ type: "send_finished", outcome })
+      if (outcome.type === "accepted") watch(outcome.id, true)
+      else inFlightRef.current = false
+    },
+    [client, store, watch]
+  )
 
   const start = useCallback(
     (input: GenerationInput) => {
-      if (inFlightRef.current || state.readiness === "not_configured") {
-        return false
-      }
+      if (inFlightRef.current || !canGenerate(state)) return false
       inFlightRef.current = true
-      stopRef.current?.()
-      setState((current) => ({ ...current, refusal: null }))
-      stopRef.current = client.start(input, handleEvent)
+      void send(createSubmission(buildGenerationRequest(input)))
       return true
     },
-    [client, handleEvent, state.readiness]
+    [send, state]
   )
 
-  const applyScenario = useCallback((scenario: FixtureScenario) => {
-    stopRef.current?.()
-    stopRef.current = null
-    inFlightRef.current = isRunning(scenario.latest)
-    setState(scenario)
-  }, [])
+  const retrySend = useCallback(() => {
+    const { pending } = state
+    if (!pending || inFlightRef.current || !canResend(state)) return false
+    inFlightRef.current = true
+    void send(pending)
+    return true
+  }, [send, state])
+
+  const discardPending = useCallback(() => {
+    if (!state.pending || inFlightRef.current || state.reconnecting) return
+    store.clearPending()
+    dispatch({ type: "discard_pending" })
+    // GET-only refresh: shows whether the forgotten request landed after all.
+    void load()
+  }, [load, state.pending, state.reconnecting, store])
+
+  const reconnect = useCallback(async () => {
+    if (state.reconnecting) return
+    if (state.connection === "unreachable") {
+      dispatch({ type: "reconnect_started" })
+      await load()
+      return
+    }
+    const id = watchedId(state)
+    if (state.connection !== "lost" || !id) return
+    dispatch({ type: "reconnect_started" })
+    const result = await client.getGeneration(id)
+    if (disposedRef.current) return
+    if (!result.ok) {
+      dispatch({ type: "reconnect_failed" })
+      return
+    }
+    receive(result.data)
+    if (isActiveStage(result.data.status)) watch(id, false)
+  }, [client, load, receive, state, watch])
 
   return {
-    mode: client.mode,
-    readiness: state.readiness,
-    refusal: state.refusal,
+    connection: state.connection,
+    reconnecting: state.reconnecting,
+    mode: state.server?.mode ?? null,
+    readiness: state.server?.readiness ?? null,
+    notice: state.notice,
     view: toResultView(state.latest, state.lastSuccess),
-    isActive: isRunning(state.latest),
+    isActive: isBusy(state),
+    canGenerate: canGenerate(state),
+    canRetrySend: canResend(state),
+    blockedByUnconfirmed: isBlockedByUnconfirmed(state),
     start,
-    applyScenario,
+    retrySend,
+    discardPending,
+    reconnect: () => void reconnect(),
   }
 }

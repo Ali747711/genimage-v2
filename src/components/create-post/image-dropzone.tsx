@@ -9,7 +9,7 @@ import {
   SelectedImage,
 } from "@/components/create-post/image-attachments"
 import { useLocale } from "@/components/locale-provider"
-import type { ImageSlotControls, UploadState } from "@/hooks/use-image-slot"
+import type { ImageSlotControls } from "@/hooks/use-image-slot"
 import type { Messages } from "@/lib/i18n"
 import {
   ACCEPTED_IMAGE_TYPES,
@@ -147,7 +147,6 @@ interface ImageDropzoneProps {
   slot: ImageSlotControls
   /** Bytes already used by the other image role, for the combined limit. */
   reservedBytes: number
-  uploadState?: UploadState
   /** Shown after a Generate attempt when nothing is selected. */
   requiredError?: string | null
   /**
@@ -159,8 +158,9 @@ interface ImageDropzoneProps {
 
 /**
  * File selection for one image role. Drag-and-drop, click, Enter/Space and
- * paste all go through react-dropzone and the same validation. Selection is
- * local only: nothing here makes a network request.
+ * paste all go through react-dropzone and the same validation. The slot then
+ * uploads the file (its Attachment shows uploading → uploaded); a server
+ * rejection keeps the previous image and explains why.
  */
 export function ImageDropzone({
   id,
@@ -168,13 +168,12 @@ export function ImageDropzone({
   previewAlt,
   slot,
   reservedBytes,
-  uploadState = "local",
   requiredError = null,
   external = null,
 }: ImageDropzoneProps) {
   const { t, formatBytes } = useLocale()
   const copy = t.upload
-  const { upload, error } = slot
+  const { upload, uploadState, error } = slot
   const dz = useSlotDropzone(slot, reservedBytes, upload !== null || !!external)
   const ids = {
     root: `${id}-drop`,
@@ -193,8 +192,8 @@ export function ImageDropzone({
 
   const status = dz.isProcessing
     ? copy.checking
-    : upload
-      ? copy.selected(upload.file.name, copy.state[uploadState])
+    : upload && uploadState
+      ? copy.selected(upload.name, copy.state[uploadState])
       : ""
 
   return (
@@ -208,7 +207,7 @@ export function ImageDropzone({
         aria-hidden
       />
 
-      {upload ? (
+      {upload && uploadState ? (
         <div
           {...dz.getRootProps()}
           data-drag={dz.dragState}
@@ -217,7 +216,7 @@ export function ImageDropzone({
           <SelectedImage
             image={upload}
             uploadState={uploadState}
-            alt={previewAlt(upload.file.name)}
+            alt={previewAlt(upload.name)}
             replaceRef={dz.replaceRef}
             describedBy={error ? ids.error : undefined}
             onReplace={dz.open}
@@ -266,7 +265,7 @@ export function ImageDropzone({
         {error && (
           <ImageError
             rejection={error}
-            keptCurrent={upload !== null}
+            keptCurrent={upload !== null || !!external}
             contentId={ids.error}
             onDismiss={dz.handleDismiss}
           />

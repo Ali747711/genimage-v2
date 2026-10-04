@@ -40,6 +40,10 @@ export type RejectionCode =
   | "too-many-files"
   | "combined-too-large"
   | InspectionCode
+  /** The server refused the file for a reason the client cannot name. */
+  | "upload-rejected"
+  /** The upload got no answer from the local server. */
+  | "upload-unreachable"
   | "unknown"
 
 export interface ImageRejection {

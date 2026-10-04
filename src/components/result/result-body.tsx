@@ -5,6 +5,7 @@ import { useCreatePost } from "@/components/create-post/create-post-provider"
 import { useLocale } from "@/components/locale-provider"
 import { DownloadLink, ResultArtwork } from "@/components/result/result-artwork"
 import { ResultMeta } from "@/components/result/result-meta"
+import { ResultNotes } from "@/components/result/result-notes"
 import {
   FailedNotice,
   InterruptedNotice,
@@ -44,17 +45,15 @@ function EmptyResult() {
   )
 }
 
-/** "Generate another" / "Try again": a new paid request with current inputs. */
+/** "Generate another" / "Try again": a new request (new key), current inputs. */
 function GenerateAgainButton({ label }: { label: string }) {
-  const { generation, submit } = useCreatePost()
+  const { canSubmit, submit } = useCreatePost()
   return (
     <Button
       variant="outline"
       size="lg"
       className="aria-disabled:opacity-50 max-md:h-11"
-      disabled={
-        generation.isActive || generation.readiness === "not_configured"
-      }
+      disabled={!canSubmit}
       focusableWhenDisabled
       aria-describedby={AGAIN_HINT_ID}
       onClick={submit}
@@ -73,10 +72,24 @@ function GenerateAgainButton({ label }: { label: string }) {
 /** Visible cost reminder that also describes the button above. */
 function GenerateAgainHint() {
   const { t } = useLocale()
+  const { generation } = useCreatePost()
+  const copy = t.result.completed
   return (
     <p id={AGAIN_HINT_ID} className="text-xs text-muted-foreground">
-      {t.result.completed.generateAnotherHint}
+      {generation.mode === "fixture"
+        ? copy.generateAnotherFixtureHint
+        : copy.generateAnotherHint}
     </p>
+  )
+}
+
+/** Advisory notes, then the read-only prompt, when the request has them. */
+function ResultDetails({ generation }: { generation: Generation }) {
+  return (
+    <>
+      <ResultNotes generation={generation} />
+      {generation.prompt && <ResultPrompt prompt={generation.prompt} />}
+    </>
   )
 }
 
@@ -95,7 +108,7 @@ function CompletedResult({ generation }: { generation: Generation }) {
         <ResultMeta generation={generation} />
       </div>
       <GenerateAgainHint />
-      {generation.prompt && <ResultPrompt prompt={generation.prompt} />}
+      <ResultDetails generation={generation} />
     </div>
   )
 }
@@ -121,9 +134,11 @@ function StoppedResult({ generation, previous }: StoppedResultProps) {
         />
         <GenerateAgainHint />
       </div>
+      {/* This request's notes and prompt come first, directly under its
+          notice, so they never read as belonging to the previous image. */}
+      <ResultDetails generation={generation} />
       {/* A failure never replaces the last good poster with an empty frame. */}
       {previous && <PreviousResult generation={previous} />}
-      {generation.prompt && <ResultPrompt prompt={generation.prompt} />}
     </div>
   )
 }

@@ -24,7 +24,7 @@ export function PostForm() {
   const { t } = useLocale()
   const copy = t.form
   const { product, inspiration, submitAttempted } = useCreatePost()
-  const inspirationBytes = inspiration.upload?.file.size ?? 0
+  const inspirationBytes = inspiration.upload?.bytes ?? 0
 
   return (
     <section aria-labelledby={HEADING_ID} className="min-w-0">

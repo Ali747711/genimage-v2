@@ -30,7 +30,7 @@ function CurrentInspiration() {
   const { selection } = inspiration
   const text =
     selection?.source === "upload"
-      ? t.gallery.currentUpload(selection.image.file.name)
+      ? t.gallery.currentUpload(selection.image.name)
       : selection?.source === "gallery"
         ? (findGalleryImage(selection.id)?.label[locale] ??
           t.gallery.currentNone)
@@ -133,7 +133,7 @@ export function InspirationPage() {
               chooseLabel={t.form.inspiration.choose}
               previewAlt={t.form.inspiration.previewAlt}
               slot={inspiration}
-              reservedBytes={product.upload?.file.size ?? 0}
+              reservedBytes={product.upload?.bytes ?? 0}
             />
             <CurrentInspiration />
             {inspiration.selection && (

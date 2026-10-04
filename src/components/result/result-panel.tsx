@@ -6,13 +6,19 @@ import {
   useCreatePost,
 } from "@/components/create-post/create-post-provider"
 import { useLocale } from "@/components/locale-provider"
-import { DevFixtureSwitcher } from "@/components/result/dev-fixture-switcher"
+import {
+  ConnectionLostNotice,
+  RejectedNotice,
+  UnconfirmedNotice,
+  UnreachableNotice,
+} from "@/components/result/connection-notices"
 import { ResultBody } from "@/components/result/result-body"
 import {
   BusyNotice,
   NotConfiguredNotice,
 } from "@/components/result/result-notices"
 import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
 import { isActiveStage } from "@/lib/generation/types"
 import type { ResultView } from "@/lib/generation/view"
 import type { Messages } from "@/lib/i18n"
@@ -29,18 +35,43 @@ function announcement(view: ResultView, copy: Messages["result"]): string {
   return ""
 }
 
-/** Result region: notices, the current state, and dev-only fixture tools. */
+/** Placeholder while the first config/latest read is in flight. */
+function LoadingResult() {
+  const { t } = useLocale()
+  return (
+    <div className="flex w-full max-w-md flex-col self-center">
+      <Skeleton className="aspect-[4/5] w-full max-sm:aspect-auto max-sm:h-40" />
+      <p role="status" className="sr-only">
+        {t.result.loading}
+      </p>
+    </div>
+  )
+}
+
+/** Connection, configuration and last-submit notices above the result. */
+function ResultNotices() {
+  const { generation } = useCreatePost()
+  const { connection, notice } = generation
+  return (
+    <>
+      {connection === "unreachable" && <UnreachableNotice />}
+      {connection === "lost" && <ConnectionLostNotice />}
+      {generation.readiness === "not_configured" && <NotConfiguredNotice />}
+      {notice?.kind === "busy" && <BusyNotice />}
+      {notice?.kind === "unconfirmed" && <UnconfirmedNotice />}
+      {notice?.kind === "rejected" && <RejectedNotice notice={notice} />}
+    </>
+  )
+}
+
+/** Result region: notices and the current state of the latest request. */
 export function ResultPanel() {
   const { t } = useLocale()
   const copy = t.result
   const { generation } = useCreatePost()
   const { view } = generation
-  // Anything shown here in fixture mode is sample content, so say so.
-  const showFixtureLabel =
-    generation.mode === "fixture" &&
-    (view.kind !== "empty" ||
-      generation.refusal !== null ||
-      generation.readiness === "not_configured")
+  // In fixture mode everything shown here is a labeled local test.
+  const showFixtureLabel = generation.mode === "fixture"
 
   return (
     <section
@@ -74,15 +105,16 @@ export function ResultPanel() {
         </p>
       )}
 
-      {generation.readiness === "not_configured" && <NotConfiguredNotice />}
-      {generation.refusal === "busy" && <BusyNotice />}
-      <ResultBody view={view} />
+      <ResultNotices />
+      {generation.connection === "loading" ? (
+        <LoadingResult />
+      ) : (
+        <ResultBody view={view} />
+      )}
 
       <p role="status" className="sr-only">
         {announcement(view, copy)}
       </p>
-
-      {import.meta.env.DEV && <DevFixtureSwitcher />}
     </section>
   )
 }

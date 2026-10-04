@@ -12,9 +12,10 @@ export function ResultMeta({ generation }: { generation: Generation }) {
   const { settings, durationMs } = generation
   const items = [
     { label: copy.model, value: settings.model },
-    { label: copy.size, value: settings.size },
+    // The API reports "1024x1280" and "png"; shown as 1024×1280 · PNG.
+    { label: copy.size, value: settings.size.replace("x", "×") },
     { label: copy.quality, value: settings.quality },
-    { label: copy.format, value: settings.format },
+    { label: copy.format, value: settings.format.toUpperCase() },
     {
       label: copy.duration,
       value:

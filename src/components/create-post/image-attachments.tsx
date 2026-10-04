@@ -3,8 +3,8 @@ import {
   AlertCircleIcon,
   Cancel01Icon,
   Delete02Icon,
-  InformationCircleIcon,
   RefreshIcon,
+  Tick02Icon,
 } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
@@ -19,30 +19,29 @@ import {
   AttachmentTitle,
 } from "@/components/ui/attachment"
 import { Badge } from "@/components/ui/badge"
-import type { LocalImage, UploadState } from "@/hooks/use-image-slot"
+import { Spinner } from "@/components/ui/spinner"
+import type { SlotImage, UploadState } from "@/hooks/use-image-slot"
 import type { Messages } from "@/lib/i18n"
 import { IMAGE_LIMITS, type ImageRejection } from "@/lib/image-file"
 
-// "local" maps to Attachment's idle state (dashed border, full opacity), so a
-// browser-only selection never looks like a finished upload ("done").
+// "uploading" dims the preview and shimmers the name until the server has
+// stored the file; only then does it read as a finished upload ("done").
 const ATTACHMENT_STATE = {
-  local: "idle",
   uploading: "uploading",
   uploaded: "done",
-  error: "error",
 } as const satisfies Record<UploadState, string>
 
 function describeImage(
-  { file, facts }: LocalImage,
+  { bytes, facts }: SlotImage,
   formatBytes: (bytes: number) => string
 ): string {
-  const parts = [facts?.format.toUpperCase(), formatBytes(file.size)]
+  const parts = [facts?.format.toUpperCase(), formatBytes(bytes)]
   if (facts) parts.push(`${facts.width} × ${facts.height}`)
   return parts.filter(Boolean).join(" · ")
 }
 
 interface SelectedImageProps {
-  image: LocalImage
+  image: SlotImage
   uploadState: UploadState
   alt: string
   replaceRef: Ref<HTMLButtonElement>
@@ -64,7 +63,7 @@ export function SelectedImage({
   onReplace,
   onRemove,
 }: SelectedImageProps) {
-  const { file, previewUrl, facts } = image
+  const { name, previewUrl, facts } = image
   const { t, formatBytes } = useLocale()
   const copy = t.upload
 
@@ -90,18 +89,22 @@ export function SelectedImage({
           draggable={false}
         />
         <Badge variant="secondary" className="absolute top-2 left-2">
-          <HugeiconsIcon
-            icon={InformationCircleIcon}
-            strokeWidth={2}
-            data-icon="inline-start"
-            aria-hidden
-          />
+          {uploadState === "uploading" ? (
+            <Spinner data-icon="inline-start" role="presentation" aria-hidden />
+          ) : (
+            <HugeiconsIcon
+              icon={Tick02Icon}
+              strokeWidth={2}
+              data-icon="inline-start"
+              aria-hidden
+            />
+          )}
           {copy.state[uploadState]}
         </Badge>
       </AttachmentMedia>
 
       <AttachmentContent className="flex-[1_1_10rem]">
-        <AttachmentTitle title={file.name}>{file.name}</AttachmentTitle>
+        <AttachmentTitle title={name}>{name}</AttachmentTitle>
         <AttachmentDescription className="tabular-nums">
           {describeImage(image, formatBytes)}
         </AttachmentDescription>
@@ -114,7 +117,7 @@ export function SelectedImage({
           size="lg"
           // ≥44px touch target on phones.
           className="max-md:h-11"
-          aria-label={copy.replaceLabel(file.name)}
+          aria-label={copy.replaceLabel(name)}
           aria-describedby={describedBy}
           onClick={onReplace}
         >
@@ -131,7 +134,7 @@ export function SelectedImage({
           size="lg"
           // ≥44px touch target on phones.
           className="max-md:h-11"
-          aria-label={copy.removeLabel(file.name)}
+          aria-label={copy.removeLabel(name)}
           onClick={onRemove}
         >
           <HugeiconsIcon
@@ -171,6 +174,10 @@ function rejectionMessage(
       return errors.animated
     case "image-too-many-pixels":
       return errors.tooManyPixels(IMAGE_LIMITS.maxPixels / 1_000_000)
+    case "upload-rejected":
+      return errors.serverRejected
+    case "upload-unreachable":
+      return errors.unreachable
     case "unknown":
       return errors.unknown
   }

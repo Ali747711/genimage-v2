@@ -1,9 +1,9 @@
-import type { GallerySelection, LocalImage } from "@/hooks/use-image-slot"
-import type { PostBrief } from "@/lib/post-brief"
+import type { ApiResult } from "@/lib/api/http"
+import type { PostBrief, PosterLanguage } from "@/lib/post-brief"
 
 /**
- * View-side model of one generation request, mirroring PRD §9.2 so the T4 API
- * client can map `GET /api/generations/:id` onto it field for field.
+ * View-side model of one generation request, mapped field for field from the
+ * API's `GET /api/generations/:id` (PRD §9.2).
  */
 export type ActiveStage =
   "preparing_prompt" | "generating_image" | "saving_result"
@@ -22,8 +22,8 @@ export function isActiveStage(status: GenerationStatus): status is ActiveStage {
 }
 
 /**
- * Mirrors the backend's `OpenAIErrorKind`, plus `storage` (saving the result
- * locally failed, T3) and `unknown` as a safe catch-all.
+ * Mirrors the backend's `FailureKind`: OpenAI error kinds plus `storage`
+ * (saving the result locally failed) and `unknown` as a safe catch-all.
  */
 export type FailureKind =
   | "configuration"
@@ -37,7 +37,7 @@ export type FailureKind =
   | "storage"
   | "unknown"
 
-/** Safe, user-facing failure facts; never raw provider messages. */
+/** Safe, user-facing failure facts. The server's message text is dropped. */
 export interface GenerationFailure {
   stage: ActiveStage
   kind: FailureKind
@@ -62,52 +62,103 @@ export interface GenerationSettings {
   format: string
 }
 
+/** `api` uses the configured OpenAI account; `fixture` is the labeled local fake. */
+export type AppMode = "api" | "fixture"
+
+export type InspirationRef = { assetId: string } | { galleryId: string }
+
+/** Body of `POST /api/generations`; also how a saved request's inputs compare. */
+export interface GenerationRequestBody {
+  productAssetId: string
+  inspiration: InspirationRef
+  seller: {
+    productName: string
+    productDetails?: string
+    exactText?: string
+    creativeInstructions: string
+    posterLanguage: PosterLanguage
+  }
+}
+
 export interface Generation {
   id: string
-  /** "fixture" records are layout samples and must always be labeled. */
-  source: "fixture" | "api"
+  /** "fixture" records come from the labeled local test mode. */
+  source: AppMode
   status: GenerationStatus
   /** Server timestamp (ISO 8601); the elapsed timer counts from it. */
   startedAt: string
   durationMs: number | null
   /** The final assembled prompt, read-only. Null until prepared. */
   prompt: string | null
+  /** Advisory notes from prompt preparation, shown with the result. */
+  conceptSummary: string | null
+  warnings: readonly string[]
   settings: GenerationSettings
   output: GenerationOutput | null
   error: GenerationFailure | null
+  /** The saved inputs, in request form. */
+  request: GenerationRequestBody
 }
-
-/** Why a submit was refused before any request was created. */
-export type SubmitRefusal = "busy" | "not_configured"
 
 export type Readiness = "ready" | "not_configured"
 
-export type InspirationInput =
-  { source: "upload"; image: LocalImage } | GallerySelection
+export interface ServerInfo {
+  mode: AppMode
+  readiness: Readiness
+}
 
-/** Everything one request needs; T4 uploads the files and sends asset IDs. */
+export interface LatestGenerations {
+  latest: Generation | null
+  lastSuccess: Generation | null
+}
+
+export type UploadRole = "product" | "inspiration"
+
+export type ImageMimeType = "image/jpeg" | "image/png" | "image/webp"
+
+/** An image the server stored. Plain data: safe to keep in session storage. */
+export interface StoredAsset {
+  id: string
+  /** Same-origin `/api/assets/<id>`. */
+  url: string
+  name: string
+  width: number
+  height: number
+  mimeType: ImageMimeType
+  bytes: number
+}
+
+/** What one Generate click needs: server asset IDs and the seller's brief. */
 export interface GenerationInput {
-  product: LocalImage
-  inspiration: InspirationInput
+  productAssetId: string
+  inspiration: InspirationRef
   brief: PostBrief
 }
 
-export type GenerationEvent =
-  | { type: "update"; generation: Generation }
-  | { type: "refused"; reason: SubmitRefusal }
+/** One submission: the idempotency key is reused only to resend this body. */
+export interface Submission {
+  key: string
+  body: GenerationRequestBody
+}
+
+export interface SubmitAccepted {
+  id: string
+  status: GenerationStatus
+}
 
 /**
- * The only seam between the UI and a generation backend. T1b ships the
- * fixture driver; T4 replaces it with the API client (POST, then poll about
- * every 2 s while active). A failed real request must surface as a failed
- * generation or refusal — never by falling back to the fixture driver.
+ * The only seam between the UI and the generation backend: the local API.
+ * Failures come back as typed results; there is deliberately no fallback to
+ * sample data when a real request fails.
  */
 export interface GenerationClient {
-  readonly mode: "fixture" | "api"
-  readonly readiness: Readiness
-  /** Submits one request; returns a function that stops listening. */
-  start(
-    input: GenerationInput,
-    onEvent: (event: GenerationEvent) => void
-  ): () => void
+  loadConfig(signal?: AbortSignal): Promise<ApiResult<ServerInfo>>
+  loadLatest(signal?: AbortSignal): Promise<ApiResult<LatestGenerations>>
+  getGeneration(id: string, signal?: AbortSignal): Promise<ApiResult<Generation>>
+  submit(submission: Submission): Promise<ApiResult<SubmitAccepted>>
+  uploadAsset(
+    file: File,
+    role: UploadRole,
+    signal?: AbortSignal
+  ): Promise<ApiResult<StoredAsset>>
 }

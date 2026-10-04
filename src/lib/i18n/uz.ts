@@ -17,11 +17,22 @@ export const uz = {
   },
   status: {
     previewMode: "Namuna rejimi",
-    previewDetail: "OpenAI ulanmagan · faqat test namunalari",
+    previewDetail: "OpenAI chaqirilmaydi · to‘lovsiz test",
     ready: "OpenAI tayyor",
     readyDetail: "Generatsiya pullik API orqali ishlaydi",
     notConfigured: "OpenAI sozlanmagan",
     notConfiguredDetail: "Generatsiya o‘chirilgan, forma ishlaydi",
+    connecting: "Serverga ulanmoqda…",
+    connectingDetail: "Mahalliy server holati o‘qilmoqda",
+    unreachable: "Server javob bermayapti",
+    unreachableDetail: "Mahalliy server ishlamayapti, generatsiya o‘chirilgan",
+    lost: "Aloqa uzildi",
+    lostDetail: "Generatsiya holatini olib bo‘lmayapti",
+    mode: (name: string) => `Server rejimi: ${name}`,
+    modes: {
+      api: "OpenAI API",
+      fixture: "test namunalari",
+    },
     language: "Interfeys tili",
   },
   pages: {
@@ -111,10 +122,16 @@ export const uz = {
     generate: "Yaratish",
     generating: "Yaratilmoqda…",
     paidNotice:
-      "Generatsiya sozlangan pullik OpenAI API orqali ishlaydi. Har bir urinish uchun to‘lov olinishi mumkin.",
+      "“Yaratish” va “Yana yaratish” sozlangan OpenAI API’ga yangi pullik so‘rov yuboradi. Har bir urinish uchun to‘lov olinishi mumkin.",
     fixtureNotice:
-      "Hozir namuna rejimi: API chaqirilmaydi, faqat belgilangan test namunasi ko‘rsatiladi.",
+      "Test rejimi: OpenAI chaqirilmaydi, to‘lov olinmaydi. Natija — belgilangan test rasmi.",
     notConfiguredHint: "OpenAI sozlanmaguncha generatsiya o‘chirilgan.",
+    connectingHint: "Mahalliy serverga ulanmoqda…",
+    unreachableHint:
+      "Mahalliy server bilan aloqa yo‘q — generatsiya o‘chirilgan.",
+    uploadingHint: "Rasm yuklanishi tugashini kuting.",
+    unconfirmedHint:
+      "Avval tasdiqlanmagan so‘rovni qayta yuboring yoki bekor qiling.",
     activeHint:
       "Joriy generatsiya tugashini kuting. Hozirgi o‘zgarishlar keyingi generatsiyaga tegishli.",
   },
@@ -153,10 +170,8 @@ export const uz = {
     dismissLabel: "Xabarni yopish",
     selected: (name: string, state: string) => `${name} tanlandi. ${state}.`,
     state: {
-      local: "Mahalliy ko‘rinish · yuklanmagan",
       uploading: "Yuklanmoqda…",
       uploaded: "Yuklandi",
-      error: "Yuklashda xato",
     },
     rejectedFiles: (count: number) => `${count} ta fayl`,
     keptCurrent: "Joriy rasmingiz o‘zgarmadi.",
@@ -175,6 +190,9 @@ export const uz = {
       tooManyPixels: (limit: number) =>
         `Rasm ${limit} megapikseldan katta. Kichikroq rasm tanlang.`,
       unknown: "Faylni tekshirib bo‘lmadi. Boshqa rasm tanlang.",
+      serverRejected: "Server bu faylni qabul qilmadi. Boshqa rasm tanlang.",
+      unreachable:
+        "Faylni mahalliy serverga yuklab bo‘lmadi. Server ishlayotganini tekshiring va faylni qayta tanlang.",
     },
   },
   units: {
@@ -186,11 +204,11 @@ export const uz = {
     heading: "Natija",
     fixtureBadge: "Test namunasi",
     fixtureCaptionLead: "Test namunasi.",
-    fixtureCaption:
-      "Faqat maket uchun namuna rasm — bu ilova tomonidan yaratilmagan.",
-    fixtureFlow: "Namunaviy jarayon: API chaqirilmaydi, natija haqiqiy emas.",
+    fixtureCaption: "Mahalliy test rasmi — OpenAI tomonidan yaratilmagan.",
+    fixtureFlow: "Test rejimi: OpenAI chaqirilmaydi, natija haqiqiy emas.",
     fixtureAlt:
-      "Maket uchun 4:5 namunaviy atir posteri: pushti atirgullar orasida pushti shisha atir flakonini ushlab turgan qo‘l, “Radiant Pink” sarlavhasi bilan.",
+      "“FIXTURE” deb belgilangan mahalliy test rasmi; OpenAI tomonidan yaratilmagan.",
+    loading: "Server holati o‘qilmoqda…",
     empty: {
       title: "Hali natija yo‘q",
       description:
@@ -223,7 +241,15 @@ export const uz = {
       download: "Yuklab olish",
       generateAnother: "Yana yaratish",
       generateAnotherHint:
-        "Joriy ma’lumotlar bilan yangi pullik generatsiya boshlanadi.",
+        "Joriy ma’lumotlar bilan OpenAI’ga yangi pullik so‘rov yuboriladi.",
+      generateAnotherFixtureHint:
+        "Joriy ma’lumotlar bilan yangi test generatsiyasi boshlanadi — to‘lovsiz.",
+    },
+    notes: {
+      title: "Model eslatmalari",
+      concept: "Konsepsiya",
+      warnings: "Ogohlantirishlar",
+      advisory: "Faqat maslahat: kiritgan ma’lumotlaringiz o‘zgartirilmagan.",
     },
     meta: {
       label: "Generatsiya ma’lumotlari",
@@ -281,6 +307,42 @@ export const uz = {
     notConfigured: {
       title: "OpenAI sozlanmagan",
       body: "Serverda OpenAI sozlamalari yo‘q, shuning uchun generatsiya o‘chirilgan. Formani to‘ldirish va rasmlarni tanlash mumkin.",
+    },
+    connection: {
+      reconnect: "Qayta ulanish",
+      reconnecting: "Ulanmoqda…",
+      unreachableTitle: "Mahalliy server javob bermayapti",
+      unreachableBody:
+        "genImage serveri ishga tushirilganini tekshiring. Qayta ulanish faqat holatni o‘qiydi — yangi generatsiya boshlanmaydi.",
+      lostTitle: "Server bilan aloqa uzildi",
+      lostBody:
+        "Generatsiya holatini bir necha marta olib bo‘lmadi. Qayta ulanish faqat holatni tekshiradi, yangi so‘rov yubormaydi.",
+    },
+    unconfirmed: {
+      title: "Server so‘rovni tasdiqlamadi",
+      body: "Javob kelmadi. “Qayta yuborish” aynan shu so‘rovni o‘sha kalit bilan yuboradi — server uni ikki marta bajarmaydi. “Bekor qilish” uni unutadi va server holatini qayta o‘qiydi. Hech narsa avtomatik qayta yuborilmaydi.",
+      action: "Qayta yuborish",
+      discard: "Bekor qilish",
+    },
+    rejected: {
+      title: "Server so‘rovni qabul qilmadi",
+      reasons: {
+        invalid_input: "Ma’lumotlar server tekshiruvidan o‘tmadi.",
+        unknown_asset:
+          "Yuklangan rasm serverda topilmadi. Rasmni qayta tanlang.",
+        wrong_asset_role:
+          "Rasm boshqa qadam uchun yuklangan. Uni kerakli qadamda qayta tanlang.",
+        unknown_gallery_id:
+          "Tanlangan galereya namunasi serverda yo‘q. Boshqasini tanlang.",
+        combined_too_large:
+          "Ikkala rasm birgalikda juda katta. Kichikroq fayl tanlang.",
+        idempotency_conflict:
+          "Bu so‘rov kaliti boshqa ma’lumotlar bilan ishlatilgan. “Yaratish”ni qayta bosing.",
+        forbidden_origin:
+          "Server so‘rovlarni faqat mahalliy genImage ilovasidan qabul qiladi.",
+        unexpected: "Server kutilmagan javob qaytardi.",
+      },
+      fields: (names: string) => `Tekshiring: ${names}.`,
     },
   },
 }

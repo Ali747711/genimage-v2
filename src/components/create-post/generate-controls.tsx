@@ -5,6 +5,7 @@ import { useCreatePost } from "@/components/create-post/create-post-provider"
 import { useLocale } from "@/components/locale-provider"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import type { Messages } from "@/lib/i18n"
 
 const NOTICE_ID = "generate-notice"
 
@@ -18,26 +19,32 @@ function useInvalidCount(): number {
   return missingImages + fieldErrors
 }
 
+/** Why Generate is unavailable right now, if it is. */
+function useContextNote(copy: Messages["form"]): string | null {
+  const { generation, isUploading } = useCreatePost()
+  if (generation.connection === "loading") return copy.connectingHint
+  if (generation.connection === "unreachable") return copy.unreachableHint
+  if (generation.readiness === "not_configured") return copy.notConfiguredHint
+  if (generation.blockedByUnconfirmed) return copy.unconfirmedHint
+  if (generation.isActive) return copy.activeHint
+  return isUploading ? copy.uploadingHint : null
+}
+
 /**
- * Generate plus the paid-API notice (no confirmation modal, PRD §5.2). The
- * button stays focusable while disabled so a keyboard user's focus is not
- * dropped to the page when a run starts.
+ * Generate plus the cost notice (no confirmation modal, PRD §5.2): real mode
+ * says each click is a new paid OpenAI request, fixture mode that it is a
+ * free local test. The button stays focusable while disabled so a keyboard
+ * user's focus is not dropped to the page when a run starts.
  */
 export function GenerateControls() {
   const { t } = useLocale()
   const copy = t.form
-  const { generation, submit } = useCreatePost()
+  const { generation, canSubmit, submit } = useCreatePost()
   const invalidCount = useInvalidCount()
-  const notConfigured = generation.readiness === "not_configured"
   const summary = invalidCount > 0 ? copy.errors.summary(invalidCount) : ""
-
-  const contextNote = notConfigured
-    ? copy.notConfiguredHint
-    : generation.isActive
-      ? copy.activeHint
-      : generation.mode === "fixture"
-        ? copy.fixtureNotice
-        : null
+  const contextNote = useContextNote(copy)
+  const costNotice =
+    generation.mode === "fixture" ? copy.fixtureNotice : copy.paidNotice
 
   return (
     <div className="flex w-full flex-col gap-3">
@@ -54,7 +61,7 @@ export function GenerateControls() {
       <Button
         size="lg"
         className="h-10 text-sm aria-disabled:opacity-50 max-md:h-11"
-        disabled={generation.isActive || notConfigured}
+        disabled={!canSubmit}
         focusableWhenDisabled
         aria-describedby={NOTICE_ID}
         onClick={submit}
@@ -82,7 +89,7 @@ export function GenerateControls() {
           className="mt-0.5 size-3.5 shrink-0"
         />
         <p className="flex flex-col gap-1">
-          <span>{copy.paidNotice}</span>
+          <span>{costNotice}</span>
           {contextNote && (
             <span className="font-medium text-foreground">{contextNote}</span>
           )}

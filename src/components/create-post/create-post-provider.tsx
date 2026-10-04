@@ -16,11 +16,19 @@ import {
   useImageSlot,
   type GallerySelection,
   type ImageSlot,
+  type InspirationSelection,
 } from "@/hooks/use-image-slot"
-// The single place that chooses the generation backend. T4 swaps this import
-// for the API client; there is deliberately no fallback between the two.
-import { fixtureClient as generationClient } from "@/lib/generation/fixture-client"
+import {
+  restoreInspiration,
+  restoreProduct,
+  useSessionRecovery,
+} from "@/hooks/use-session-recovery"
+// The single place that chooses the generation backend: the local API. A
+// failed request surfaces as a failure state; there is no fixture fallback.
+import { apiClient } from "@/lib/api/client"
+import type { InspirationRef } from "@/lib/generation/types"
 import type { BriefTextField } from "@/lib/post-brief"
+import { browserSession } from "@/lib/session/browser-session"
 
 /** Element IDs the form focuses programmatically. */
 export const FOCUS_IDS = {
@@ -36,9 +44,15 @@ interface CreatePostContextValue {
   inspiration: ImageSlot<GallerySelection>
   brief: BriefForm
   generation: GenerationController
+  /** An image is still uploading; Generate waits for it. */
+  isUploading: boolean
+  /** Generate / Generate another / Try again may be pressed now. */
+  canSubmit: boolean
   /** True after the first Generate attempt; reveals "required" errors. */
   submitAttempted: boolean
   submit: () => void
+  /** Resends an unconfirmed submission (same key and body). */
+  retrySend: () => void
   /** Commits a gallery pick, replacing any upload (exactly one inspiration). */
   chooseGalleryInspiration: (id: string) => void
   /** Asks the next Create post mount to focus an element (after navigation). */
@@ -63,39 +77,83 @@ function focusSoon(id: string, { reveal = false } = {}) {
   })
 }
 
+/** The server reference for the chosen inspiration, once it is usable. */
+function inspirationRef(
+  selection: InspirationSelection | null
+): InspirationRef | null {
+  if (selection?.source === "gallery") return { galleryId: selection.id }
+  const assetId = selection?.image.asset?.id
+  return assetId ? { assetId } : null
+}
+
 /**
  * Create-post state lifted above the page switch, so moving between Create
- * post and Inspiration keeps images, text and the current result. All state
- * is plain data (Files aside) to keep later session persistence simple.
+ * post and Inspiration keeps images, text and the current result. The form
+ * is mirrored to session storage; the current request is found again via
+ * `/api/generations/latest` after a reload.
  */
 export function CreatePostProvider({ children }: { children: ReactNode }) {
-  const product = useImageSlot()
-  const inspiration = useImageSlot<GallerySelection>()
-  const brief = useBriefForm()
-  const generation = useGeneration(generationClient)
+  // Read once: the hooks below use these values on their first render only.
+  const [restored] = useState(() => {
+    const snapshot = browserSession.readSnapshot()
+    return {
+      brief: snapshot?.brief,
+      product: restoreProduct(snapshot),
+      inspiration: restoreInspiration(snapshot),
+    }
+  })
+  const product = useImageSlot<never>(
+    "product",
+    apiClient.uploadAsset,
+    restored.product
+  )
+  const inspiration = useImageSlot<GallerySelection>(
+    "inspiration",
+    apiClient.uploadAsset,
+    restored.inspiration
+  )
+  const brief = useBriefForm(restored.brief)
+  const generation = useGeneration(apiClient, browserSession)
   const [submitAttempted, setSubmitAttempted] = useState(false)
   const focusRequestRef = useRef<string | null>(null)
 
+  useSessionRecovery(browserSession, {
+    brief: brief.values,
+    product: product.settled,
+    inspiration: inspiration.settled,
+  })
+
+  const isUploading = product.isUploading || inspiration.isUploading
+  const canSubmit = generation.canGenerate && !isUploading
+
   const submit = () => {
-    if (generation.isActive || generation.readiness === "not_configured") return
+    if (!canSubmit) return
     setSubmitAttempted(true)
     const invalidFields = brief.validateAll()
-    const firstInvalid = !product.upload
+    const productAssetId = product.upload?.asset?.id
+    const inspirationInput = inspirationRef(inspiration.selection)
+    const firstInvalid = !productAssetId
       ? FOCUS_IDS.productDrop
-      : !inspiration.selection
+      : !inspirationInput
         ? FOCUS_IDS.inspirationDrop
         : invalidFields[0] && FOCUS_IDS.field(invalidFields[0])
     if (firstInvalid) return focusSoon(firstInvalid)
-    if (!product.upload || !inspiration.selection) return
+    if (!productAssetId || !inspirationInput) return
 
     const started = generation.start({
-      product: product.upload,
-      inspiration: inspiration.selection,
+      productAssetId,
+      inspiration: inspirationInput,
       brief: brief.values,
     })
     // Moves keyboard and screen-reader users to the progress, and scrolls it
     // into view on stacked mobile layouts.
     if (started) focusSoon(FOCUS_IDS.resultHeading, { reveal: true })
+  }
+
+  const retrySend = () => {
+    if (generation.retrySend()) {
+      focusSoon(FOCUS_IDS.resultHeading, { reveal: true })
+    }
   }
 
   const { selectExternal } = inspiration
@@ -119,8 +177,11 @@ export function CreatePostProvider({ children }: { children: ReactNode }) {
     inspiration,
     brief,
     generation,
+    isUploading,
+    canSubmit,
     submitAttempted,
     submit,
+    retrySend,
     chooseGalleryInspiration,
     requestFocus,
     takeFocusRequest,

@@ -37,9 +37,10 @@ export interface BriefForm {
  * Brief values plus validation timing: a field is checked on blur once it
  * has been edited, and on Generate. While typing, only a field that already
  * shows an error is re-checked, so the error clears as soon as it is fixed.
+ * `initial` restores text after a reload; it is read on the first render only.
  */
-export function useBriefForm(): BriefForm {
-  const [values, setValues] = useState<PostBrief>(EMPTY_BRIEF)
+export function useBriefForm(initial: PostBrief = EMPTY_BRIEF): BriefForm {
+  const [values, setValues] = useState<PostBrief>(initial)
   const [errors, setErrors] = useState<FieldErrors>(NO_ERRORS)
   const [edited, setEdited] = useState<ReadonlySet<BriefTextField>>(
     () => new Set()
