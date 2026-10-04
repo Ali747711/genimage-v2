@@ -1,0 +1,16 @@
+{
+  "promptModel": "gpt-6-luna",
+  "promptReasoningEffort": "medium",
+  "promptMaxOutputTokens": 16000,
+  "promptImageDetail": "high",
+  "imageModel": "gpt-image-2.5-sunburst",
+  "imageSize": "1024x1280",
+  "imageQuality": "high",
+  "imageOutputFormat": "png",
+  "imageBackground": "opaque",
+  "imageCount": 1,
+  "templateVersion": "prompt-contract.v1",
+  "sdkVersion": "7.27.0",
+  "maxRetries": 0,
+  "timeoutMs": 300000
+}

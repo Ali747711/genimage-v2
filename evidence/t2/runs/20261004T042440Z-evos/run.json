@@ -1,0 +1,65 @@
+{
+  "runId": "20261004T042440Z-evos",
+  "label": "evos",
+  "mode": "auto",
+  "status": "completed",
+  "startedAt": "2026-10-04T04:24:40.082Z",
+  "finishedAt": "2026-10-04T04:25:26.564Z",
+  "templateVersion": "prompt-contract.v1",
+  "promptCall": {
+    "status": "success",
+    "model": "gpt-6-luna",
+    "requestId": "req_3f84a99e76df49f39946ecb96af064b0",
+    "durationMs": 10957,
+    "usage": {
+      "input_tokens": 2540,
+      "input_tokens_details": {
+        "cache_write_tokens": 2537,
+        "cached_tokens": 0
+      },
+      "output_tokens": 1028,
+      "output_tokens_details": {
+        "reasoning_tokens": 426
+      },
+      "total_tokens": 3568
+    },
+    "error": null
+  },
+  "imageCall": {
+    "status": "success",
+    "model": "gpt-image-2.5-sunburst",
+    "requestId": "req_9786ab5b796b4127a94b023b4e3102a1",
+    "durationMs": 35430,
+    "usage": {
+      "input_tokens": 2262,
+      "input_tokens_details": {
+        "image_tokens": 1519,
+        "text_tokens": 743
+      },
+      "output_tokens": 1510,
+      "output_tokens_details": {
+        "image_tokens": 1510,
+        "text_tokens": 0
+      },
+      "total_tokens": 3772
+    },
+    "error": null
+  },
+  "conceptSummary": "A bright, EVOS-green bicycle basket carries the complete Double Seti, adapting the inspiration’s sunny basket composition while keeping the food and drinks from image 1 prominent and easy to count.",
+  "warnings": [
+    "Image 1 contains previous promotional copy and pricing; exclude them from the new advertisement."
+  ],
+  "output": {
+    "file": "output.png",
+    "mimeType": "image/png",
+    "width": 1024,
+    "height": 1280,
+    "aspectRatio": 0.8,
+    "requestedSize": "1024x1280",
+    "matchesRequestedSize": true,
+    "matchesRequestedFormat": true,
+    "hasAlpha": false,
+    "isOpaque": true,
+    "byteLength": 2251126
+  }
+}

@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS run approved and pending; T3 complete (2026-10-04, offline/fixture); next EVOS run, then T4
+Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS run done 2026-10-04 with owner review pending; T3 complete (2026-10-04, offline/fixture); next T4
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,14 +34,14 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: **T3 done** (all T3 items ticked; verified offline with fixture OpenAI responses and `genimage_v2_test`; independent review PASS). Migrations applied to `genimage_v2` (empty tables). EVOS/basket inputs supplied and the run is owner-approved but **not yet run**. **Next: the EVOS live run (small T2 item), then T4.**
-- Completed work and evidence: T3 under "T3 checkpoint"; EVOS inputs under "T2 EVOS/basket inputs". Coordinator smoke files are in the session scratchpad only (not kept); the facts are recorded below.
-- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2`. `v2/frontend` `master` at `fe56e3e` (unchanged in T3). `v2/` docs `main`: this checkpoint's docs commit follows `1185e0f` (get its hash from `git log`).
-- Budget: first owner bound ≤2 prompt / ≤3 image / ≤$1.50: used 1 prompt + 2 image (≈$0.12); **1 prompt + 1 image stays reserved for the T5 connected-app run.** Separate owner bound for EVOS: **≤1 prompt + ≤1 image, ≤$0.50**, unused. The spike ledger (`evidence/t2/runs/ledger.jsonl`) holds 1 prompt + 2 image attempts, so the EVOS run uses cumulative caps `--max-prompt-calls 2 --max-image-calls 3` (allows exactly one more of each).
-- Blockers / remaining acceptance checks: EVOS run and owner review pending; the perfume sample facts are placeholders; owner review of uz/ru wording and the Cyrillic font; V2-05 needs the connected app (T5); T4 wiring and browser checks; T5 review of the connected app.
+- Current task / state: **T3 done**; **EVOS live run done** (run `20261004T042440Z-evos`; coordinator check recorded under "T2 EVOS/basket live run"; one packaging-text failure, "NATURAL FOODS"). **Owner review of the EVOS output is pending**, so T2 item 8 stays open. **Next: T4.**
+- Completed work and evidence: T3 under "T3 checkpoint"; EVOS under "T2 EVOS/basket inputs" and "T2 EVOS/basket live run". Coordinator smoke files are in the session scratchpad only (not kept); the facts are recorded below.
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2` (unchanged by the EVOS run). `v2/frontend` `master` at `fe56e3e`. `v2/` docs `main`: the EVOS docs commit follows `5fd371e` (get its hash from `git log`).
+- Budget: first owner bound ≤2 prompt / ≤3 image / ≤$1.50: used 1 prompt + 2 image (≈$0.12); **1 prompt + 1 image stays reserved for the T5 connected-app run.** EVOS bound (≤1 prompt + ≤1 image, ≤$0.50) is **fully used** (≈$0.062). The spike ledger now holds 2 prompt + 3 image attempts. The T5 run goes through the app, not the spike CLI, so the ledger does not cap it: count it by hand against the reserve.
+- Blockers / remaining acceptance checks: owner review of the EVOS output; the perfume sample facts are placeholders; owner review of uz/ru wording and the Cyrillic font; V2-05 needs the connected app (T5); T4 wiring and browser checks; T5 review of the connected app.
 - Running services owned by this session: none (fixture and real-mode test servers stopped; no tmux sessions). Port 3000 is the owner's `gpt-image-playground`; leave it. **A Vite process not started by this session (PID 52322, `v2/frontend`) listens on `[::1]:5173`**; leave it, and note that `--strictPort` on `127.0.0.1:5173` does not detect it. API port 3001. Start servers only in tmux with direct commands (a global hook blocks command text containing the npm dev-script phrase): fixture API `tmux new-session -d -s genimage-api-fixture "cd v2/backend && npm run build && node dist/main.fixture.js"`; frontend as before (`npx vite --host 127.0.0.1 --port 5173 --strictPort`).
 - Next action (fresh session):
-  1. **EVOS run (T2 item 8).** Owner-confirmed sample `evidence/t2/samples/evos-double-seti-basket.json`; dry run already READY (`evidence/t2/dry-run-evos-output.txt`). Run from `v2/backend`: `npm run spike:openai -- --sample ../evidence/t2/samples/evos-double-seti-basket.json --out ../evidence/t2/runs --label evos --live --max-prompt-calls 2 --max-image-calls 3`. Never retry; a failure ends it. Show the output next to `genImage/Double Seti Velosiped Savati.png` and record owner feedback. Check: 2 of each item, exact two copy lines, no invented sauce names, no TAALI branding, no 35 000/55 000 prices. Docs commit, no backend change.
+  1. **EVOS owner feedback (T2 item 8).** Done except owner review: run `20261004T042440Z-evos`. Record the owner's feedback when given, then tick item 8. Make no further EVOS calls without a new bound.
   2. **T4.** Delegate frontend wiring to `frontend-design-pro` with the `shadcn` skill: Vite `/api` proxy to `127.0.0.1:3001`, one typed API client implementing `GenerationClient`, using the API shapes under "T3 checkpoint → For T4". Wire against the fixture API (`mode: fixture`, labeled). No live calls in T4. Then verify, update this file, commit frontend then docs, and stop for a fresh session.
 
 Fresh-session instruction:
@@ -332,7 +332,7 @@ Evidence: real API outputs and attributable owner quality feedback. If generatio
 
 **Open in T2 (updated after owner review).** Only the EVOS/basket concept remains (inputs not supplied; needs a new bound). Owner review and the auto-vs-manual preference are recorded above. Resolved this session: model access, real output, PRD 4.1 inspection, manual baseline, owner bound, sample confirmation. Product image is only 360×360, which may limit fidelity. Undici gives up after about 300 s without response headers whatever the timeout; a longer wait needs a custom Agent. Gallery pick #6 (`…6966574421953611…`) has a visible "Prompt:" text overlay, which contradicts T0's exclusion rule; replace it in T1b.
 
-### T2 EVOS/basket inputs (2026-10-04, during T3) — approved, not yet run
+### T2 EVOS/basket inputs (2026-10-04, during T3) — approved; run below
 
 **Inputs supplied by the owner** in `genImage/` (originals unchanged):
 
@@ -360,6 +360,29 @@ Evidence: real API outputs and attributable owner quality feedback. If generatio
 - The 335×597 input may limit EVOS packaging fidelity.
 - TAALI branding and the input's 35 000 / 55 000 prices must not appear.
 - The run is deferred to a fresh session by the checkpoint rule; see the resume note.
+
+### T2 EVOS/basket live run (2026-10-04, backend `93376f2`, no code change)
+
+**Run.** Coordinator ran the resume-note command once: `--live --max-prompt-calls 2 --max-image-calls 3` on `evos-double-seti-basket.json`. The ledger cap check read 1 prompt / 2 image attempts before the run. Exit 0, no retry, lock released. The ledger now has 2 prompt + 3 image attempts. Console: `evidence/t2/live-evos-console.txt`. Folder: `evidence/t2/runs/20261004T042440Z-evos/`. Input sha256 values match the originals in `genImage/`.
+
+| Call | Request ID | Duration | Returned usage |
+| --- | --- | --- | --- |
+| Prompt (`gpt-6-luna`, reasoning medium, detail high) | `req_3f84a99e…64b0` | 11.0 s | 2,540 in (2,537 cache-write) / 1,028 out (426 reasoning) |
+| Image (`gpt-image-2.5-sunburst`, 1024x1280, high, png, opaque) | `req_9786ab5b…02a1` | 35.4 s | 743 text + 1,519 image in / 1,510 image out |
+
+- Output: PNG 1024×1280, RGB, no alpha, 2,251,126 B (checked with `file` and `sips`).
+- **Estimated cost ≈ $0.062** (prompt $0.0008 + image $0.0612). Python, from the returned usage and the rates in the T2 live-run proposal. This is within the ≤$0.50 EVOS bound. All four live calls so far ≈ $0.18. The invoice and the Luna cache-write rate are unverified.
+- Prompt model: strict output validated. One warning: "Image 1 contains previous promotional copy and pricing; exclude them from the new advertisement." Its concept summary describes an EVOS-green bicycle basket holding the full set. The generation prompt names 2 of each item and refers to copy only as "copy line 1/2". The server appended the copy verbatim (`final-prompt.txt`, 3,398 B).
+
+**Coordinator check against the risks above — not owner acceptance.** The output was compared with image 1 and the owner's target `Double Seti Velosiped Savati.png`, using 1:1 crops.
+- Pass: exactly 2 wraps, 2 fries cartons, 2 Pepsi cups and 2 sauce cups.
+- Pass: both copy lines are exact and readable. Line 1 shows "Double Seti" in a lighter green; the wording is unchanged.
+- Pass: no TAALI branding, and no 35 000 / 55 000 prices. No sauce names were invented: both cups read "KETCHUP", which matches the cup in image 1.
+- **Fail (packaging text):** the fries cartons and sauce cups read "EVOS® NATURAL FOODS". Image 1's carton has a different small Uzbek line under "EVOS". "Natural Foods" is invented packaging text that reads as a claim. The sauce cups also have garbled fine print.
+- Reference adaptation: it keeps the bicycle basket with a gingham lining. It drops image 2's flat colour backdrop, hard bicycle shadow and handlebar view with hands, and uses a front view against a sunlit green wall instead. The owner's target keeps those cues. This follows the prompt model's own choice ("slightly elevated, front-facing view").
+- Wraps, Pepsi cups and carton shapes match image 1 closely, despite the 335×597 input.
+
+**Owner review: pending.** T2 item 8 stays open until the owner gives feedback.
 
 ## T3 — Implement the minimal NestJS API and local storage
 
@@ -509,7 +532,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 | V2-05 Real finished post | T2, T4, T5 | Pending: isolated spike outputs exist (1024×1280 PNG); the connected browser run in T5 is still required (1 prompt + 1 image reserved). |
 | V2-06 Submission/recovery | T3, T4, T5 | Partial (API): idempotent replay/conflict, busy, a DB single-active index, concurrent submissions (one admitted) and restart → `interrupted` with no replay, verified with e2e tests and coordinator curl/restart checks (T3). Browser reload and double-click behaviour pending T4/T5. |
 | V2-07 Failures/secrets/files | T3, T4, T5 | Partial (API): safe error envelope and failure kinds (billing, refusal, timeout, storage, busy, not configured); sentinel key absent from responses and logs; storage containment incl. symlink escape; UUID-only file serving with `nosniff` (T3 e2e + independent review PASS). UI presentation pending T4. |
-| V2-08 Owner quality review | T2, T5 | Partial: owner accepted the perfume composition visually and prefers the automatic run `20261003T204028Z-auto` (seller facts were placeholders). EVOS inputs supplied and the run approved (≤1 prompt + ≤1 image, ≤$0.50); not yet run. Owner review of the connected app pending T5. |
+| V2-08 Owner quality review | T2, T5 | Partial: owner accepted the perfume composition visually and prefers the automatic run `20261003T204028Z-auto` (seller facts were placeholders). EVOS run `20261004T042440Z-evos` done: 2 of each item, exact copy and no reference branding or prices, but invented "NATURAL FOODS" packaging text (coordinator check); owner review pending. Owner review of the connected app pending T5. |
 | V2-09 Verification | T5 | Pending |
 
 ## Working baseline and decisions
@@ -569,3 +592,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04 T2 owner review: both outputs judged visually publishable; automatic run preferred; no product distortion or copy errors reported; seller facts confirmed to be placeholders. Perfume quality gate passed; EVOS concept open. Docs only; no new calls.
 - 2026-10-04 T1b (`frontend-design-pro` + `shadcn` skill; coordinator review, one failure-kind fix, own browser pass): step 3 fields and validation, 8-image gallery with exactly one inspiration, uz/ru UI, all result states, labeled fixture client. `tsc -p tsconfig.app.json` / lint / build pass (528 kB chunk warning). Playwright at 390/768/1440 in uz and ru: 0 fetch/XHR, no overflow, uncropped preview, 0 console errors on fresh loads. Frontend commit `fe56e3e`; screenshots `v2/evidence/t1b/`. T1 complete at fixture level; owner wording review and Cyrillic font open. No backend changes, no paid calls.
 - 2026-10-04 T3 (`general-purpose` agent + `ali-nestjs`; independent `code-reviewer` PASS with 3 LOW notes; coordinator re-run and smoke tests): minimal NestJS API, Drizzle `assets`/`generations`, validated uploads, Origin guard, idempotent single-active generation task, startup interruption, downloads, labeled fixture mode, README and commands. build/tsc pass; eslint 0/0; jest 41 suites / 356 tests; e2e 6 suites / 73 tests on `genimage_v2_test` (created with owner approval). Migration applied to `genimage_v2`; real mode GET-only boot check. Backend commit `93376f2`. **No live OpenAI calls.** EVOS inputs recorded and dry run READY (`evidence/t2/dry-run-evos-output.txt`); the live run is pending.
+- 2026-10-04 T2 EVOS live run (coordinator; backend `93376f2`, no code change): one auto run `20261004T042440Z-evos` within the owner's EVOS bound (1 prompt + 1 image, ≈$0.062 estimated from returned usage). PNG 1024×1280. Coordinator check: quantities, exact copy, no TAALI branding or old prices pass; invented "NATURAL FOODS" packaging text fails; the flat-colour/handlebar view from the reference was not kept. Evidence `v2/evidence/t2/runs/20261004T042440Z-evos/`, `v2/evidence/t2/live-evos-console.txt`. Owner review pending.

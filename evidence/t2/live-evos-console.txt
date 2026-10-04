@@ -1,0 +1,10 @@
+
+> backend@0.0.1 spike:openai
+> ts-node --project tsconfig.json scripts/openai-spike.ts --sample ../evidence/t2/samples/evos-double-seti-basket.json --out ../evidence/t2/runs --label evos --live --max-prompt-calls 2 --max-image-calls 3
+
+Call caps: ledger has prompt attempts 1 (cap 2), image attempts 2 (cap 3); auto mode makes 1 prompt + 1 image call(s). Starting.
+Run 20261004T042440Z-evos (auto): completed
+  prompt call: success requestId=req_3f84a99e76df49f39946ecb96af064b0 10957 ms usage={"input_tokens":2540,"input_tokens_details":{"cache_write_tokens":2537,"cached_tokens":0},"output_tokens":1028,"output_tokens_details":{"reasoning_tokens":426},"total_tokens":3568}
+  image call:  success requestId=req_9786ab5b796b4127a94b023b4e3102a1 35430 ms usage={"input_tokens":2262,"input_tokens_details":{"image_tokens":1519,"text_tokens":743},"output_tokens":1510,"output_tokens_details":{"image_tokens":1510,"text_tokens":0},"total_tokens":3772}
+  output: output.png image/png 1024x1280 ratio=0.8 matchesRequestedSize=true
+  folder: /Users/mac/Desktop/Projects/genImage/v2/evidence/t2/runs/20261004T042440Z-evos
