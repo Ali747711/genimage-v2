@@ -1,4 +1,4 @@
-import { useCallback, useRef, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, type ReactNode } from "react"
 import { ImageUpload01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { flushSync } from "react-dom"
@@ -8,6 +8,10 @@ import {
   ImageError,
   SelectedImage,
 } from "@/components/create-post/image-attachments"
+import {
+  usePanelState,
+  type PickerRole,
+} from "@/components/create-post/panel-state"
 import { useLocale } from "@/components/locale-provider"
 import type { ImageSlotControls } from "@/hooks/use-image-slot"
 import type { Messages } from "@/lib/i18n"
@@ -147,6 +151,11 @@ interface ImageDropzoneProps {
   slot: ImageSlotControls
   /** Bytes already used by the other image role, for the combined limit. */
   reservedBytes: number
+  /**
+   * Lends this dropzone's native file picker to the composer's "+" menu.
+   * Only the Create post panel passes it; the Inspiration page does not.
+   */
+  pickerRole?: PickerRole
   /** Shown after a Generate attempt when nothing is selected. */
   requiredError?: string | null
   /**
@@ -168,6 +177,7 @@ export function ImageDropzone({
   previewAlt,
   slot,
   reservedBytes,
+  pickerRole,
   requiredError = null,
   external = null,
 }: ImageDropzoneProps) {
@@ -175,6 +185,13 @@ export function ImageDropzone({
   const copy = t.upload
   const { upload, uploadState, error } = slot
   const dz = useSlotDropzone(slot, reservedBytes, upload !== null || !!external)
+  const { registerPicker } = usePanelState()
+  const { open: openFilePicker } = dz
+
+  useEffect(() => {
+    if (!pickerRole) return
+    return registerPicker(pickerRole, openFilePicker)
+  }, [registerPicker, pickerRole, openFilePicker])
   const ids = {
     root: `${id}-drop`,
     label: `${id}-label`,
@@ -217,6 +234,7 @@ export function ImageDropzone({
             image={upload}
             uploadState={uploadState}
             alt={previewAlt(upload.name)}
+            replaceId={`${id}-replace`}
             replaceRef={dz.replaceRef}
             describedBy={error ? ids.error : undefined}
             onReplace={dz.open}

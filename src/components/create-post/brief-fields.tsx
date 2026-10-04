@@ -75,8 +75,8 @@ function PosterLanguageField() {
 
 /**
  * Non-blocking advice. The visible callout is hidden from assistive tech and
- * mirrored by an always-mounted polite live region (absolutely positioned,
- * so it adds no gap), which announces reliably when the warning appears.
+ * mirrored by an always-mounted polite live region (sr-only, so it adds no
+ * gap), which announces reliably when the warning appears.
  */
 function MismatchWarning({ mismatch }: { mismatch: LanguageMismatch | null }) {
   const { t } = useLocale()
@@ -104,18 +104,20 @@ function MismatchWarning({ mismatch }: { mismatch: LanguageMismatch | null }) {
   )
 }
 
-/** Step 3: the written brief and the poster language. */
+/**
+ * Section 3 "Details": name, offer facts, exact copy and poster language.
+ * The creative instructions live in the composer under the result canvas.
+ */
 export function BriefFields() {
   const { brief } = useCreatePost()
 
   return (
-    <FieldGroup className="gap-6">
+    <FieldGroup className="gap-5">
       <BriefTextFieldControl field="productName" />
       <BriefTextFieldControl field="offerDetails" multiline />
       <BriefTextFieldControl field="exactText" multiline />
       <PosterLanguageField />
       <MismatchWarning mismatch={brief.mismatch} />
-      <BriefTextFieldControl field="creativeInstructions" multiline />
     </FieldGroup>
   )
 }

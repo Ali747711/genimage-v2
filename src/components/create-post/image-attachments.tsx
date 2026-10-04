@@ -44,6 +44,8 @@ interface SelectedImageProps {
   image: SlotImage
   uploadState: UploadState
   alt: string
+  /** Id of the Replace button, so the composer chips can focus it. */
+  replaceId: string
   replaceRef: Ref<HTMLButtonElement>
   describedBy?: string
   onReplace: () => void
@@ -51,13 +53,14 @@ interface SelectedImageProps {
 }
 
 /**
- * Large, uncropped preview of the chosen file. The checkerboard behind the
- * image keeps transparent PNG cut-outs readable as transparent.
+ * Compact, uncropped preview of the chosen file for the input panel. The
+ * checkerboard behind the image keeps transparent PNG cut-outs readable.
  */
 export function SelectedImage({
   image,
   uploadState,
   alt,
+  replaceId,
   replaceRef,
   describedBy,
   onReplace,
@@ -72,13 +75,12 @@ export function SelectedImage({
       orientation="vertical"
       state={ATTACHMENT_STATE[uploadState]}
       data-upload-state={uploadState}
-      // Vertical Attachment is a fixed 6–7.5rem tile; let it fill the column
-      // and put title + actions side by side under the preview.
-      className="w-full flex-row items-center has-data-[slot=attachment-content]:w-full"
+      // Vertical Attachment is a fixed 6–7.5rem tile; let it fill the column.
+      className="w-full gap-2 has-data-[slot=attachment-content]:w-full"
     >
       <AttachmentMedia
         variant="image"
-        className="aspect-auto h-48 bg-[image:repeating-conic-gradient(var(--color-background)_0_25%,transparent_0_50%)] bg-size-[1rem_1rem] sm:h-56 *:[img]:aspect-auto *:[img]:h-full *:[img]:object-contain"
+        className="aspect-auto h-36 bg-[image:repeating-conic-gradient(var(--color-muted)_0_25%,transparent_0_50%)] bg-size-[1rem_1rem] *:[img]:aspect-auto *:[img]:h-full *:[img]:object-contain"
       >
         <img
           src={previewUrl}
@@ -88,7 +90,7 @@ export function SelectedImage({
           decoding="async"
           draggable={false}
         />
-        <Badge variant="secondary" className="absolute top-2 left-2">
+        <Badge variant="secondary" className="absolute top-1.5 left-1.5">
           {uploadState === "uploading" ? (
             <Spinner data-icon="inline-start" role="presentation" aria-hidden />
           ) : (
@@ -103,15 +105,16 @@ export function SelectedImage({
         </Badge>
       </AttachmentMedia>
 
-      <AttachmentContent className="flex-[1_1_10rem]">
+      <AttachmentContent>
         <AttachmentTitle title={name}>{name}</AttachmentTitle>
         <AttachmentDescription className="tabular-nums">
           {describeImage(image, formatBytes)}
         </AttachmentDescription>
       </AttachmentContent>
 
-      <AttachmentActions className="gap-1 group-data-[orientation=vertical]/attachment:static">
+      <AttachmentActions className="w-full flex-wrap gap-1 px-1 pb-1 group-data-[orientation=vertical]/attachment:static">
         <AttachmentAction
+          id={replaceId}
           ref={replaceRef}
           variant="outline"
           size="lg"
@@ -132,7 +135,6 @@ export function SelectedImage({
         <AttachmentAction
           variant="ghost"
           size="lg"
-          // ≥44px touch target on phones.
           className="max-md:h-11"
           aria-label={copy.removeLabel(name)}
           onClick={onRemove}
@@ -220,6 +222,7 @@ export function ImageError({
       <AttachmentActions>
         <AttachmentAction
           size="icon-lg"
+          className="max-md:size-11"
           aria-label={copy.dismissLabel}
           onClick={onDismiss}
         >

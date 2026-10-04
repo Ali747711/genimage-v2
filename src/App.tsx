@@ -19,7 +19,7 @@ function PageContent({ page }: { page: PageId }) {
 export function App() {
   const page = useCurrentPage()
   const { t } = useLocale()
-  const { title, context } = t.pages[page]
+  const { title } = t.pages[page]
 
   useEffect(() => {
     document.title = `${title} · ${t.app.name}`
@@ -31,7 +31,7 @@ export function App() {
   }, [page])
 
   return (
-    <AppShell currentPage={page} title={title} context={context}>
+    <AppShell currentPage={page}>
       <PageContent page={page} />
     </AppShell>
   )

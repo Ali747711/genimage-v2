@@ -6,6 +6,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Light theme only (owner decision, T6). Quiet neutral surfaces, crisp thin
+ * borders and one blue accent for the primary action; the artwork carries
+ * the colour. Fonts stay Outfit (body) + Space Grotesk (headings).
+ */
 :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
@@ -13,7 +18,7 @@
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
+    --primary: oklch(0.546 0.245 262.881);
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -22,9 +27,12 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.205 0 0);
     --destructive: oklch(0.577 0.245 27.325);
+    /* Status dots only (server readiness pill); never used for text. */
+    --success: oklch(0.627 0.194 149.214);
+    --warning: oklch(0.705 0.191 56.09);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --ring: oklch(0.623 0.214 259.815);
     --chart-1: oklch(0.809 0.105 251.813);
     --chart-2: oklch(0.623 0.214 259.815);
     --chart-3: oklch(0.546 0.245 262.881);
@@ -39,40 +47,6 @@
     --sidebar-accent-foreground: oklch(0.205 0 0);
     --sidebar-border: oklch(0.922 0 0);
     --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.809 0.105 251.813);
-    --chart-2: oklch(0.623 0.214 259.815);
-    --chart-3: oklch(0.546 0.245 262.881);
-    --chart-4: oklch(0.488 0.243 264.376);
-    --chart-5: oklch(0.424 0.199 265.638);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
 }
 
 @theme inline {
@@ -95,6 +69,8 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -116,6 +92,10 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
+    /* The composer pill: a soft, layered lift like a floating prompt bar. */
+    --shadow-composer:
+        0 1px 2px oklch(0 0 0 / 0.04),
+        0 10px 30px -12px oklch(0 0 0 / 0.16);
 }
 
 @layer base {
@@ -127,13 +107,13 @@
     }
   html {
     @apply font-sans;
-    /* Keeps focused fields and scrolled-to headings clear of the sticky top
-       bar (56px mobile / 48px desktop) so focus is never hidden under it. */
+    /* Keeps focused fields and scrolled-to headings clear of the sticky
+       56px top bar so programmatic focus is never hidden under it. */
     scroll-padding-top: 4.5rem;
     }
 }
 
-/* Honour reduced-motion for the stock sidebar/sheet transitions. */
+/* Honour reduced-motion for every stock transition and animation. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
@@ -146,12 +126,17 @@
 }
 
 /*
- * Strong, consistent keyboard focus (WCAG 2.4.7). The stock ring (ring at
- * 30%) is nearly invisible around the near-black primary button. Unlayered on
- * purpose so it wins over component `outline-none` utilities. Programmatic
- * focus targets (tabindex="-1", e.g. the result heading) are left alone.
+ * Strong, consistent keyboard focus (WCAG 2.4.7). Unlayered on purpose so it
+ * wins over component `outline-none` utilities. Programmatic focus targets
+ * (tabindex="-1", e.g. the result heading) are left alone, and so is the
+ * composer textarea: its InputGroup draws the focus ring around the whole
+ * pill instead of a rectangle inside it.
  */
-:focus-visible:not([tabindex="-1"]) {
-  outline: 2px solid var(--foreground);
+:focus-visible:not([tabindex="-1"]):not([data-slot="input-group-control"]) {
+  /* Longhands, so each value reads unambiguously next to the base layer's
+     `outline-color`. Buttons transition into this ring over 150ms. */
+  outline-style: solid;
+  outline-width: 2px;
+  outline-color: var(--foreground);
   outline-offset: 2px;
 }

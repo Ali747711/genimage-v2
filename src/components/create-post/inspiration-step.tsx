@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { Album02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
@@ -8,6 +7,7 @@ import {
 } from "@/components/create-post/create-post-provider"
 import { GallerySelection } from "@/components/create-post/gallery-selection"
 import { ImageDropzone } from "@/components/create-post/image-dropzone"
+import { usePanelState } from "@/components/create-post/panel-state"
 import { GalleryDialog } from "@/components/inspiration/gallery-dialog"
 import { useLocale } from "@/components/locale-provider"
 import { Button } from "@/components/ui/button"
@@ -18,21 +18,22 @@ import { findGalleryImage } from "@/lib/inspiration-gallery"
 const REQUIRED_ID = "inspiration-image-required"
 
 /**
- * Step 2. Exactly one inspiration: a gallery pick replaces an upload and a
- * chosen file replaces a gallery pick, both through the same image slot.
+ * Section 2. Exactly one inspiration: a gallery pick replaces an upload and a
+ * chosen file replaces a gallery pick, both through the same image slot. The
+ * picker dialog's open state is shared so the composer's "+" can open it.
  */
 export function InspirationStep() {
   const { t } = useLocale()
   const copy = t.form.inspiration
   const { inspiration, product, submitAttempted, chooseGalleryInspiration } =
     useCreatePost()
-  const [dialogOpen, setDialogOpen] = useState(false)
+  const { galleryOpen, setGalleryOpen } = usePanelState()
 
   const { selection, upload } = inspiration
   const galleryImage =
     selection?.source === "gallery" ? findGalleryImage(selection.id) : undefined
   const missing = submitAttempted && !selection
-  const openDialog = () => setDialogOpen(true)
+  const openDialog = () => setGalleryOpen(true)
 
   const galleryButton = (
     <Button
@@ -57,7 +58,6 @@ export function InspirationStep() {
       {!selection && (
         <>
           {galleryButton}
-          {/* Card surface behind the label, so it also matches in dark mode. */}
           <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
             {copy.or}
           </FieldSeparator>
@@ -66,6 +66,7 @@ export function InspirationStep() {
 
       <ImageDropzone
         id="inspiration-image"
+        pickerRole="inspiration"
         chooseLabel={copy.choose}
         previewAlt={copy.previewAlt}
         slot={inspiration}
@@ -89,8 +90,8 @@ export function InspirationStep() {
       {upload && galleryButton}
 
       <GalleryDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        open={galleryOpen}
+        onOpenChange={setGalleryOpen}
         activeId={galleryImage?.id ?? null}
         hasUpload={upload !== null}
         onUse={chooseGalleryInspiration}

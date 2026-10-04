@@ -135,6 +135,10 @@ export const uz = {
     activeHint:
       "Joriy generatsiya tugashini kuting. Hozirgi o‘zgarishlar keyingi generatsiyaga tegishli.",
   },
+  composer: {
+    attachments: "Tanlangan rasmlar",
+    addImage: "Rasm qo‘shish yoki almashtirish",
+  },
   gallery: {
     dialogTitle: "Ilhom galereyasi",
     dialogDescription:

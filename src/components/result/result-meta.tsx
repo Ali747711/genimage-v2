@@ -2,9 +2,10 @@ import { useLocale } from "@/components/locale-provider"
 import type { Generation } from "@/lib/generation/types"
 
 /**
- * One compact line: model · size · quality · format · duration. Labels are
- * visually hidden (values are self-explanatory) but read by screen readers.
- * Unknown values are omitted rather than invented; no cost is shown.
+ * One compact row with thin dividers: model | size | quality | format |
+ * duration. Labels are visually hidden (values are self-explanatory) but
+ * read by screen readers. Unknown values are omitted, never invented; no
+ * cost is shown.
  */
 export function ResultMeta({ generation }: { generation: Generation }) {
   const { t } = useLocale()
@@ -28,11 +29,16 @@ export function ResultMeta({ generation }: { generation: Generation }) {
   return (
     <dl
       aria-label={copy.label}
-      className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.6875rem] text-muted-foreground tabular-nums"
+      className="flex flex-wrap items-center gap-y-1 text-xs text-muted-foreground tabular-nums"
     >
       {items.map((item, index) => (
-        <div key={item.label} className="flex items-center gap-2">
-          {index > 0 && <span aria-hidden>·</span>}
+        <div key={item.label} className="flex items-center">
+          {/* A plain divider span: <dl> only allows dt/dd groups as children,
+              so the Separator component (a role=separator div) cannot be used
+              here. */}
+          {index > 0 && (
+            <span aria-hidden className="mx-2.5 h-3 w-px bg-border" />
+          )}
           <dt className="sr-only">{item.label}</dt>
           <dd>{item.value}</dd>
         </div>

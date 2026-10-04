@@ -74,7 +74,11 @@ export function NotConfiguredNotice() {
   )
 }
 
-/** The last successful poster, kept visible and downloadable (PRD §5.3). */
+/**
+ * The last successful poster as a compact card while a new request runs:
+ * still visible and downloadable (PRD §5.3) without competing with the
+ * progress in the canvas.
+ */
 export function PreviousResult({ generation }: { generation: Generation }) {
   const { t } = useLocale()
   const { output } = generation
@@ -83,19 +87,19 @@ export function PreviousResult({ generation }: { generation: Generation }) {
   return (
     <section
       aria-labelledby="previous-result-heading"
-      className="flex flex-col gap-3 rounded-lg border p-3"
+      className="flex items-center gap-4 rounded-xl border bg-card p-3"
     >
-      <div className="flex flex-col gap-0.5">
-        <h3 id="previous-result-heading" className="text-xs font-medium">
-          {t.result.previous.title}
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {t.result.previous.note}
-        </p>
+      <div className="w-20 shrink-0 sm:w-24">
+        <ResultArtwork generation={generation} output={output} variant="compact" />
       </div>
-      <div className="flex flex-col items-start gap-3 sm:flex-row">
-        <div className="w-full sm:w-56">
-          <ResultArtwork generation={generation} output={output} compact />
+      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+        <div className="flex flex-col gap-0.5">
+          <h3 id="previous-result-heading" className="text-xs font-medium">
+            {t.result.previous.title}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {t.result.previous.note}
+          </p>
         </div>
         <DownloadLink output={output} />
       </div>

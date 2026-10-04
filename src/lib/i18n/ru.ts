@@ -142,6 +142,10 @@ export const ru: Messages = {
     activeHint:
       "Дождитесь окончания текущей генерации. Изменения сейчас применятся к следующей.",
   },
+  composer: {
+    attachments: "Выбранные изображения",
+    addImage: "Добавить или заменить изображение",
+  },
   gallery: {
     dialogTitle: "Галерея референсов",
     dialogDescription:

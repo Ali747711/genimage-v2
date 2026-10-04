@@ -33,6 +33,7 @@ function StageIcon({ state }: { state: StageState }) {
       aria-hidden
       className={cn(
         "size-4 shrink-0",
+        state === "done" && "text-primary",
         state === "pending" && "text-muted-foreground/60"
       )}
     />
@@ -44,14 +45,16 @@ function ElapsedTime({ startedAt }: { startedAt: string }) {
   const { t } = useLocale()
   const seconds = useElapsedSeconds(startedAt)
   return (
-    <p className="flex items-baseline gap-2 text-xs text-muted-foreground">
-      {t.result.active.elapsed}
+    <p className="flex flex-col items-center gap-1">
       {/* role="timer" is not live by default, so it is not read every tick. */}
       <span
         role="timer"
-        className="font-heading text-lg font-medium text-foreground tabular-nums"
+        className="font-heading text-5xl font-medium tracking-tight text-foreground tabular-nums"
       >
         {t.result.active.seconds(seconds)}
+      </span>
+      <span className="text-xs text-muted-foreground">
+        {t.result.active.elapsed}
       </span>
     </p>
   )
@@ -63,20 +66,20 @@ interface ResultProgressProps {
 }
 
 /**
- * Named stages and elapsed time only: no percentage and no fake preview,
- * because neither exists for a single image request.
+ * Named stages and elapsed time only, centred in the canvas: no percentage
+ * and no fake preview, because neither exists for a single image request.
  */
 export function ResultProgress({ generation, stage }: ResultProgressProps) {
   const { t } = useLocale()
   const copy = t.result
 
   return (
-    <div className="flex w-full max-w-md flex-col justify-center gap-6 self-center rounded-lg border border-dashed bg-muted/30 p-6 sm:aspect-[4/5]">
-      <div className="flex flex-col gap-1">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-7 p-6 text-center">
+      <div className="flex flex-col items-center gap-3">
         <p className="font-heading text-sm font-medium">{copy.active.title}</p>
         <ElapsedTime key={generation.id} startedAt={generation.startedAt} />
       </div>
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-2.5 text-left">
         {ACTIVE_STAGES.map((item) => {
           const state = stageState(item, stage)
           return (
@@ -84,7 +87,7 @@ export function ResultProgress({ generation, stage }: ResultProgressProps) {
               key={item}
               aria-current={state === "current" ? "step" : undefined}
               className={cn(
-                "flex items-center gap-2 text-xs",
+                "flex items-center gap-2.5 text-xs",
                 state === "current" && "font-medium",
                 state === "pending" && "text-muted-foreground"
               )}
@@ -96,7 +99,7 @@ export function ResultProgress({ generation, stage }: ResultProgressProps) {
           )
         })}
       </ol>
-      <p className="text-xs/relaxed text-muted-foreground">
+      <p className="max-w-xs text-xs/relaxed text-muted-foreground">
         {copy.active.note}
       </p>
     </div>

@@ -46,11 +46,11 @@ export function GallerySelection({
     <Attachment
       orientation="vertical"
       state="done"
-      className="w-full flex-row items-center has-data-[slot=attachment-content]:w-full"
+      className="w-full gap-2 has-data-[slot=attachment-content]:w-full"
     >
       <AttachmentMedia
         variant="image"
-        className="aspect-auto h-48 sm:h-56 *:[img]:aspect-auto *:[img]:h-full *:[img]:object-contain"
+        className="aspect-auto h-36 *:[img]:aspect-auto *:[img]:h-full *:[img]:object-contain"
       >
         <img
           src={image.src}
@@ -60,7 +60,7 @@ export function GallerySelection({
           decoding="async"
           draggable={false}
         />
-        <Badge variant="secondary" className="absolute top-2 left-2">
+        <Badge variant="secondary" className="absolute top-1.5 left-1.5">
           <HugeiconsIcon
             icon={Album02Icon}
             strokeWidth={2}
@@ -71,14 +71,14 @@ export function GallerySelection({
         </Badge>
       </AttachmentMedia>
 
-      <AttachmentContent className="flex-[1_1_10rem]">
+      <AttachmentContent>
         <AttachmentTitle title={label}>{label}</AttachmentTitle>
         <AttachmentDescription className="tabular-nums">
           {copy.galleryBadge} · {image.width} × {image.height}
         </AttachmentDescription>
       </AttachmentContent>
 
-      <AttachmentActions className="max-w-full flex-wrap gap-1 group-data-[orientation=vertical]/attachment:static">
+      <AttachmentActions className="w-full flex-wrap gap-1 px-1 pb-1 group-data-[orientation=vertical]/attachment:static">
         <AttachmentAction
           id={changeId}
           variant="outline"

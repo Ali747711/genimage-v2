@@ -7,6 +7,11 @@ import {
   type ReactNode,
 } from "react"
 
+import { FOCUS_IDS } from "@/components/create-post/focus-ids"
+import {
+  sectionForFocusId,
+  usePanelState,
+} from "@/components/create-post/panel-state"
 import { useBriefForm, type BriefForm } from "@/hooks/use-brief-form"
 import {
   useGeneration,
@@ -27,17 +32,9 @@ import {
 // failed request surfaces as a failure state; there is no fixture fallback.
 import { apiClient } from "@/lib/api/client"
 import type { InspirationRef } from "@/lib/generation/types"
-import type { BriefTextField } from "@/lib/post-brief"
 import { browserSession } from "@/lib/session/browser-session"
 
-/** Element IDs the form focuses programmatically. */
-export const FOCUS_IDS = {
-  productDrop: "product-image-drop",
-  inspirationDrop: "inspiration-image-drop",
-  inspirationChange: "inspiration-gallery-change",
-  resultHeading: "result-heading",
-  field: (field: BriefTextField) => `brief-${field}`,
-} as const
+export { FOCUS_IDS }
 
 interface CreatePostContextValue {
   product: ImageSlot<never>
@@ -114,6 +111,7 @@ export function CreatePostProvider({ children }: { children: ReactNode }) {
   )
   const brief = useBriefForm(restored.brief)
   const generation = useGeneration(apiClient, browserSession)
+  const panel = usePanelState()
   const [submitAttempted, setSubmitAttempted] = useState(false)
   const focusRequestRef = useRef<string | null>(null)
 
@@ -137,7 +135,12 @@ export function CreatePostProvider({ children }: { children: ReactNode }) {
       : !inspirationInput
         ? FOCUS_IDS.inspirationDrop
         : invalidFields[0] && FOCUS_IDS.field(invalidFields[0])
-    if (firstInvalid) return focusSoon(firstInvalid)
+    if (firstInvalid) {
+      // A collapsed panel section is opened first (T6), so the field exists
+      // and is visible when the focus call runs on the next frame.
+      panel.reveal(sectionForFocusId(firstInvalid))
+      return focusSoon(firstInvalid)
+    }
     if (!productAssetId || !inspirationInput) return
 
     const started = generation.start({

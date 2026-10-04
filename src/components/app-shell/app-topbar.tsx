@@ -1,30 +1,55 @@
 import { useLocale } from "@/components/locale-provider"
-import { Separator } from "@/components/ui/separator"
-import { SidebarTrigger } from "@/components/ui/sidebar"
+import { pageHref, type PageId } from "@/lib/pages"
+
+import { AppNav } from "./app-nav"
+import { LanguageToggle } from "./language-toggle"
+import { MobileMenu } from "./mobile-menu"
+import { StatusPill } from "./status-pill"
 
 interface AppTopbarProps {
-  title: string
-  context: string
+  currentPage: PageId
 }
 
-export function AppTopbar({ title, context }: AppTopbarProps) {
+/**
+ * OpenRouter-style app bar: wordmark, primary nav, then the server status
+ * pill and the UI language on the right. Below md the nav and the language
+ * move into a Sheet behind the menu button.
+ */
+export function AppTopbar({ currentPage }: AppTopbarProps) {
   const { t } = useLocale()
 
   return (
-    // z-30: above Attachment's z-20 action row, below overlays (z-50).
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-2 md:h-12 md:px-4">
-      {/* 44px tap target on touch layouts, compact on desktop. aria-label
-          replaces the stock English sr-only name. */}
-      <SidebarTrigger
-        aria-label={t.shell.toggleSidebar}
-        className="size-11 md:size-7"
-      />
-      <Separator orientation="vertical" className="my-auto h-4 max-md:hidden" />
-      <div className="flex min-w-0 items-baseline gap-2">
-        <h1 className="truncate font-heading text-sm font-medium">{title}</h1>
-        <span className="truncate text-xs text-muted-foreground">
-          {context}
-        </span>
+    // z-30: above in-page sticky bars, below overlays (z-50).
+    <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/85">
+      <div className="mx-auto flex h-14 w-full max-w-[96rem] items-center gap-2 px-2 md:gap-3 md:px-5 lg:px-6">
+        <MobileMenu currentPage={currentPage} />
+
+        <a
+          href={pageHref("create")}
+          // 44px tap target on phones, compact beside the inline nav.
+          className="flex h-9 shrink-0 items-center gap-2 rounded-md pr-2 pl-1 outline-none max-md:h-11"
+        >
+          <img
+            src="/picture.png"
+            alt=""
+            width={28}
+            height={28}
+            decoding="async"
+            className="size-7 rounded-md"
+          />
+          <span className="font-heading text-sm font-semibold tracking-tight">
+            {t.app.name}
+          </span>
+        </a>
+
+        <nav aria-label={t.shell.navLabel} className="ml-1 max-md:hidden">
+          <AppNav currentPage={currentPage} />
+        </nav>
+
+        <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-3">
+          <StatusPill />
+          <LanguageToggle compact className="max-md:hidden" />
+        </div>
       </div>
     </header>
   )

@@ -1,3 +1,5 @@
+import type { ChangeEvent } from "react"
+
 import {
   FOCUS_IDS,
   useCreatePost,
@@ -31,20 +33,12 @@ function errorMessage(
     : copy.creativeInstructionsRequired
 }
 
-interface BriefTextFieldProps {
-  field: BriefTextField
-  multiline?: boolean
-}
-
 /**
- * Labeled text field with help, a live character counter and an error that
- * is announced when it appears. No `maxLength`: pasted text is never cut off
- * silently; the counter and error explain how much to shorten instead.
+ * Everything a brief text control needs: ids, described-by wiring, the live
+ * length and the localized error. Shared by the panel fields and the
+ * composer textarea so both validate and announce the same way.
  */
-export function BriefTextFieldControl({
-  field,
-  multiline = false,
-}: BriefTextFieldProps) {
+export function useBriefTextField(field: BriefTextField) {
   const { t } = useLocale()
   const { brief } = useCreatePost()
   const copy = t.form.fields[field]
@@ -66,7 +60,65 @@ export function BriefTextFieldControl({
     "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy,
     onBlur: () => brief.blurText(field),
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      brief.setText(field, event.target.value),
   }
+
+  return {
+    copy,
+    rule,
+    value,
+    error,
+    length,
+    id,
+    ids,
+    controlProps,
+    message: error ? errorMessage(field, error, t.form.errors) : null,
+  }
+}
+
+interface CharCounterProps {
+  id: string
+  length: number
+  max: number
+}
+
+/** "12/120" for sighted users; the sentence form for screen readers. */
+export function CharCounter({ id, length, max }: CharCounterProps) {
+  const { t } = useLocale()
+  return (
+    <span
+      id={id}
+      className={cn(
+        "ml-auto shrink-0 text-[0.625rem] text-muted-foreground tabular-nums",
+        length > max && "font-medium text-destructive"
+      )}
+    >
+      <span aria-hidden>
+        {length}/{max}
+      </span>
+      <span className="sr-only">{t.form.counter(length, max)}</span>
+    </span>
+  )
+}
+
+interface BriefTextFieldProps {
+  field: BriefTextField
+  multiline?: boolean
+}
+
+/**
+ * Labeled text field with help, a live character counter and an error that
+ * is announced when it appears. No `maxLength`: pasted text is never cut off
+ * silently; the counter and error explain how much to shorten instead.
+ */
+export function BriefTextFieldControl({
+  field,
+  multiline = false,
+}: BriefTextFieldProps) {
+  const { t } = useLocale()
+  const { copy, rule, error, length, id, ids, controlProps, message } =
+    useBriefTextField(field)
 
   return (
     <Field data-invalid={error ? true : undefined}>
@@ -85,35 +137,20 @@ export function BriefTextFieldControl({
           rows={3}
           // 16px on touch layouts stops iOS from zooming into the field;
           // typed text stays neutral when the Field turns its labels red.
-          className="max-h-64 text-foreground max-md:text-base"
-          onChange={(event) => brief.setText(field, event.target.value)}
+          className="max-h-64 bg-background text-foreground max-md:text-base"
         />
       ) : (
         <Input
           {...controlProps}
           autoComplete="off"
-          className="text-foreground max-md:h-11 max-md:text-base"
-          onChange={(event) => brief.setText(field, event.target.value)}
+          className="bg-background text-foreground max-md:h-11 max-md:text-base"
         />
       )}
       <div className="flex items-start justify-between gap-3">
         <FieldError id={ids.error} className="flex-1">
-          {error ? errorMessage(field, error, t.form.errors) : null}
+          {message}
         </FieldError>
-        <span
-          id={ids.count}
-          className={cn(
-            "ml-auto shrink-0 text-[0.625rem] text-muted-foreground tabular-nums",
-            length > rule.maxLength && "font-medium text-destructive"
-          )}
-        >
-          <span aria-hidden>
-            {length}/{rule.maxLength}
-          </span>
-          <span className="sr-only">
-            {t.form.counter(length, rule.maxLength)}
-          </span>
-        </span>
+        <CharCounter id={ids.count} length={length} max={rule.maxLength} />
       </div>
     </Field>
   )

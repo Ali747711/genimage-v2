@@ -1,3 +1,4 @@
+import { useRef } from "react"
 import { CheckmarkCircle02Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 
@@ -5,6 +6,7 @@ import { useLocale } from "@/components/locale-provider"
 import { Badge } from "@/components/ui/badge"
 import { Field, FieldLabel, FieldTitle } from "@/components/ui/field"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
+import { useMasonry } from "@/hooks/use-masonry"
 import {
   INSPIRATION_GALLERY,
   type GalleryImage,
@@ -30,13 +32,15 @@ function GalleryCard({ image, idPrefix, checked, inUse }: GalleryCardProps) {
   return (
     <FieldLabel
       htmlFor={id}
-      // Border + badge + radio dot mark the pick, so selection never relies
-      // on colour alone.
-      className="cursor-pointer has-data-checked:border-primary"
+      data-masonry-tile
+      // A masonry tile: ring + badge + radio dot mark the pick, so selection
+      // never relies on colour alone. Overrides the stock bordered-field
+      // padding and radius so the image runs edge to edge.
+      className="group/tile relative block w-full cursor-pointer self-start overflow-hidden rounded-xl border bg-card p-0 shadow-xs transition-shadow hover:shadow-md has-data-checked:border-primary has-data-checked:ring-2 has-data-checked:ring-primary/30 has-[>[data-slot=field]]:rounded-xl *:data-[slot=field]:p-0"
     >
-      <Field className="gap-2">
+      <Field className="gap-0">
         {/* Intrinsic size reserves the real aspect ratio; contain = no crop. */}
-        <div className="relative overflow-hidden rounded-md bg-muted">
+        <div className="relative bg-muted">
           <img
             id={ids.image}
             src={image.src}
@@ -66,7 +70,7 @@ function GalleryCard({ image, idPrefix, checked, inUse }: GalleryCardProps) {
             {inUse && <Badge variant="secondary">{t.gallery.inUse}</Badge>}
           </span>
         </div>
-        <div className="flex items-start gap-2">
+        <div className="flex items-start gap-2 border-t px-2.5 py-2">
           <RadioGroupItem
             id={id}
             value={image.id}
@@ -95,7 +99,9 @@ interface GalleryGridProps {
 }
 
 /**
- * Curated images as a radio group: arrow keys move between images, and the
+ * Curated images as a row-major masonry of radio tiles: a CSS grid whose
+ * tiles span fixed-height rows (`useMasonry`), so each image keeps its real
+ * aspect ratio and the arrow keys move to the visually adjacent tile. The
  * pick stays pending until the caller applies it ("Use this inspiration"),
  * so browsing can never discard an uploaded inspiration by accident.
  */
@@ -107,16 +113,19 @@ export function GalleryGrid({
   className,
 }: GalleryGridProps) {
   const { t } = useLocale()
+  const gridRef = useRef<HTMLDivElement>(null)
+  useMasonry(gridRef)
 
   return (
     <RadioGroup
+      ref={gridRef}
       aria-label={t.gallery.gridLabel}
       value={value ?? ""}
       onValueChange={(next: unknown) => {
         if (typeof next === "string") onValueChange(next)
       }}
       className={cn(
-        "grid-cols-2 items-start gap-3 sm:grid-cols-3 sm:gap-4",
+        "grid-cols-2 items-start gap-3 [grid-auto-rows:4px] sm:grid-cols-3 xl:grid-cols-4",
         className
       )}
     >

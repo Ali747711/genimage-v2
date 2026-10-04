@@ -13,19 +13,19 @@ import { cn } from "@/lib/utils"
 interface ResultArtworkProps {
   generation: Generation
   output: GenerationOutput
-  /** Smaller frame for an earlier result shown under a failure or a run. */
-  compact?: boolean
+  /** `canvas` fills the 4:5 frame; `compact` is a small card thumbnail. */
+  variant?: "canvas" | "compact"
 }
 
 /**
  * The generated poster, uncropped (`object-contain` at its intrinsic ratio).
- * Fixture output carries a badge on the image and a caption, so a sample can
- * never pass for a generated result.
+ * Fixture output carries a badge on the image so a sample can never pass for
+ * a generated result; the canvas adds the caption under the frame.
  */
 export function ResultArtwork({
   generation,
   output,
-  compact = false,
+  variant = "canvas",
 }: ResultArtworkProps) {
   const { t } = useLocale()
   const copy = t.result
@@ -34,48 +34,37 @@ export function ResultArtwork({
   return (
     <figure
       className={cn(
-        "flex flex-col items-center gap-3 rounded-lg border bg-muted/40",
-        compact ? "p-3" : "p-3 md:p-5"
+        "relative",
+        variant === "canvas" ? "h-full w-full" : "w-full"
       )}
     >
-      {/*
-        Full size: below lg capped at 28rem; at lg+ the width is capped so the
-        whole 4:5 frame fits under the top bar, actions and metadata.
-      */}
-      <div
+      <img
+        src={output.url}
+        width={output.width}
+        height={output.height}
+        alt={isFixture ? copy.fixtureAlt : copy.completed.alt}
+        decoding="async"
         className={cn(
-          "relative w-full",
-          compact
-            ? "max-w-56"
-            : "max-w-md lg:max-w-[min(100%,max(16rem,calc((100svh_-_19rem)_*_0.8)))]"
+          "block object-contain",
+          variant === "canvas"
+            ? "h-full w-full"
+            : "h-auto w-full rounded-md ring-1 ring-foreground/10"
         )}
-      >
-        <img
-          src={output.url}
-          width={output.width}
-          height={output.height}
-          alt={isFixture ? copy.fixtureAlt : copy.completed.alt}
-          decoding="async"
-          className="block h-auto w-full rounded-md object-contain ring-1 ring-foreground/10"
-        />
-        {isFixture && (
-          <Badge className="absolute top-2 right-2">
-            <HugeiconsIcon
-              icon={InformationCircleIcon}
-              strokeWidth={2}
-              data-icon="inline-start"
-              aria-hidden
-            />
-            {copy.fixtureBadge}
-          </Badge>
-        )}
-      </div>
+      />
       {isFixture && (
-        <figcaption className="max-w-md text-center text-xs/relaxed text-muted-foreground">
-          <span className="font-medium text-foreground">
-            {copy.fixtureCaptionLead}
-          </span>{" "}
-          {copy.fixtureCaption}
+        <Badge className="absolute top-2 right-2">
+          <HugeiconsIcon
+            icon={InformationCircleIcon}
+            strokeWidth={2}
+            data-icon="inline-start"
+            aria-hidden
+          />
+          {copy.fixtureBadge}
+        </Badge>
+      )}
+      {isFixture && variant === "compact" && (
+        <figcaption className="sr-only">
+          {copy.fixtureCaptionLead} {copy.fixtureCaption}
         </figcaption>
       )}
     </figure>
