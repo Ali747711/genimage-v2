@@ -1,8 +1,14 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { loadApiRuntime } from './app.runtime';
+import { startApp } from './app.setup';
 
-async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+/** Real mode: configured OpenAI account, or `not_configured`. Never falls back to fixtures. */
+async function bootstrap(): Promise<void> {
+  await startApp(loadApiRuntime());
 }
-bootstrap();
+
+bootstrap().catch((error: unknown) => {
+  process.stderr.write(
+    `API failed to start: ${error instanceof Error ? error.message : 'unknown error'}\n`,
+  );
+  process.exit(1);
+});

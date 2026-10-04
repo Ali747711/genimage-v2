@@ -78,3 +78,33 @@ describe('SellerInputSchema', () => {
     expect(errorPaths({ ...valid, price: '10' })).toEqual(['']);
   });
 });
+
+describe('SellerInputSchema code-point limits (match the frontend)', () => {
+  it.each([
+    ['Cyrillic', 'Ж'],
+    ['emoji outside the BMP', '😀'],
+  ])('counts %s as one character each', (_label, char) => {
+    expect(errorPaths({ ...valid, productName: char.repeat(120) })).toEqual([]);
+    expect(errorPaths({ ...valid, productName: char.repeat(121) })).toEqual([
+      'productName',
+    ]);
+    expect(errorPaths({ ...valid, exactText: char.repeat(400) })).toEqual([]);
+    expect(errorPaths({ ...valid, exactText: char.repeat(401) })).toEqual([
+      'exactText',
+    ]);
+  });
+
+  it('stores required fields verbatim (no trimming) while rejecting blank ones', () => {
+    const padded = { ...valid, productName: '  Rose  ' };
+    expect(SellerInputSchema.parse(padded).productName).toBe('  Rose  ');
+  });
+
+  it('counts code points for productDetails and creativeInstructions too', () => {
+    expect(errorPaths({ ...valid, productDetails: 'ы'.repeat(1500) })).toEqual(
+      [],
+    );
+    expect(
+      errorPaths({ ...valid, creativeInstructions: 'ы'.repeat(1501) }),
+    ).toEqual(['creativeInstructions']);
+  });
+});

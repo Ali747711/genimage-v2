@@ -1,98 +1,58 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# genImage v2 — backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS 11 API for the local genImage v2 app. Setup, run modes and limits: [../README.md](../README.md).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Module map
 
-## Description
+| Path | Purpose |
+| --- | --- |
+| `src/main.ts`, `src/main.fixture.ts` | Real-mode and fixture-mode entrypoints; the runtime is decided once at boot |
+| `src/app.module.ts`, `app.setup.ts`, `app.runtime.ts` | Root module, shared HTTP setup (`/api` prefix, error filter, origin guard), real-mode runtime |
+| `src/database/` | Drizzle schema (`assets`, `generations`), pg pool, migration runner |
+| `src/assets/` | Uploads, image serving, gallery picks, disk storage client |
+| `src/generations/` | Submission (validation, idempotency, single slot), the in-process two-call task, reads, download |
+| `src/openai/` | `OpenAIService`: one prompt call, one image call, no retries |
+| `src/public-config/` | `GET /api/config` |
+| `src/fixture/` | Labeled fake OpenAI client and fixture runtime |
+| `src/http/` | Origin guard, error-envelope filter, UUID pipe |
+| `src/libs/` | Pure logic, zod DTOs, enums, types, constants (`config.ts`) |
+| `drizzle/` | Generated SQL migrations (`npm run db:generate` after a schema change) |
+| `gallery/` | The 8 curated inspiration files (byte-identical to `frontend/public/inspiration/`) |
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Request flow
 
-## Project setup
-
-```bash
-$ npm install
+```
+POST /api/generations → OriginGuard → GenerationsController → GenerationsService.submit
+  validate (JSON, Idempotency-Key, body, asset roles, 20 MiB) → replay (200) or 409 conflict
+  → 503 not_configured → 409 busy → insert (preparing_prompt) → 202 { id, status }
+  → GenerationRunnerService, after the response:
+      preparePrompt → save final prompt (generating_image) → generateImage
+      → saving_result → write PNG + output asset → completed   (any error → failed + safe error)
 ```
 
-## Compile and run the project
+## API
 
-```bash
-# development
-$ npm run start
+| Endpoint | Success | Errors (`{ error: { code, message, fields? } }`) |
+| --- | --- | --- |
+| `GET /api/config` | readiness, mode, limits, output format, languages, gallery | — |
+| `POST /api/assets` (multipart `file`, `role`) | 201 `{ id, role, url, mimeType, width, height, bytes }` | 400 `invalid_request` `file_required` `invalid_upload` `unsupported_format` `animated` `corrupt` `too_many_pixels` `empty`; 413 `file_too_large`; 403 `forbidden_origin` |
+| `GET /api/assets/:id` | image bytes, `nosniff`, inline file name | 400 `invalid_id`; 404 `not_found` |
+| `POST /api/generations` (JSON, `Idempotency-Key`) | 202 new / 200 replay: `{ id, status }` | 400 `invalid_request` `invalid_json` `invalid_idempotency_key` `unknown_asset` `wrong_asset_role` `unknown_gallery_id` `combined_too_large`; 403; 409 `idempotency_conflict` `busy`; 415; 503 `not_configured` |
+| `GET /api/generations/latest` | `{ latest, latestSuccessful }` | — |
+| `GET /api/generations/:id` | generation view (maps onto the frontend `Generation` type) | 400 `invalid_id`; 404 |
+| `GET /api/generations/:id/download` | PNG with an `attachment` file name | 400; 404; 409 `not_completed` |
 
-# watch mode
-$ npm run start:dev
+## Where do I add…
 
-# production mode
-$ npm run start:prod
-```
+| Change | Place |
+| --- | --- |
+| A table or column | `src/database/schema.ts`, then `npm run db:generate`; commit the SQL |
+| A limit or constant | `src/libs/config.ts` |
+| A request or response shape | `src/libs/dto/` (zod) and `src/libs/types/` |
+| A new error code | `ApiErrorCode` in `src/libs/types/api.types.ts` |
 
-## Run tests
+## Commands
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+`npm run build` · `npm run start:dev` · `npm run start:fixture` · `npm run db:migrate` ·
+`npm run db:generate` · `npm test` · `npm run test:e2e` · `npm run check`.
+`npm run lint` rewrites files (`--fix`); `npm run check` only reports.

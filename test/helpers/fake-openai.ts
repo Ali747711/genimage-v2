@@ -16,6 +16,10 @@ export type FakeReply =
     }
   | { readonly fail: 'timeout' | 'connection' };
 
+/** A fixed reply, or a function that decides (and may wait) when the request arrives. */
+export type FakeReplySource =
+  FakeReply | ((request: CapturedRequest) => FakeReply | Promise<FakeReply>);
+
 export interface CapturedRequest {
   readonly url: string;
   readonly method: string;
@@ -74,7 +78,7 @@ function toResponse(reply: Exclude<FakeReply, { fail: string }>): Response {
 }
 
 export function createFakeOpenAI(
-  replies: readonly FakeReply[],
+  replies: readonly FakeReplySource[],
   options: FakeClientOptions = {},
 ): { client: OpenAI; requests: CapturedRequest[] } {
   const queue = [...replies];
@@ -83,11 +87,14 @@ export function createFakeOpenAI(
     input: string | URL | Request,
     init?: RequestInit,
   ): Promise<Response> => {
-    requests.push(await capture(input, init));
-    const reply = queue.shift();
-    if (!reply) {
+    const captured = await capture(input, init);
+    requests.push(captured);
+    const source = queue.shift();
+    if (!source) {
       throw new Error('Fake OpenAI: unexpected extra request');
     }
+    const reply =
+      typeof source === 'function' ? await source(captured) : source;
     if ('fail' in reply) {
       return reply.fail === 'timeout'
         ? waitForAbort(init?.signal)

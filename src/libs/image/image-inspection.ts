@@ -7,6 +7,7 @@ import type {
   SupportedImageMimeType,
 } from '../types/image.types';
 import { ImageValidationError } from './errors/image-validation.error';
+import { isAnimatedPng } from './png-chunks';
 
 /**
  * Byte-level image checks with sharp: format, dimensions, alpha, animation and a full
@@ -70,7 +71,7 @@ export async function inspectImage(
   }
   const metadata = await readMetadata(bytes);
   const format = toSupportedFormat(metadata.format);
-  if ((metadata.pages ?? 1) > 1) {
+  if ((metadata.pages ?? 1) > 1 || (format === 'png' && isAnimatedPng(bytes))) {
     throw new ImageValidationError(
       'animated',
       'Animated images are not supported.',

@@ -1,28 +1,26 @@
-import { Module } from '@nestjs/common';
+import { type DynamicModule, Module } from '@nestjs/common';
 
-import { loadOpenAIConfig } from '../libs/openai/openai-config';
-import type { OpenAIConfig } from '../libs/types/openai.types';
-import {
-  createOpenAIClientFromConfig,
-  OPENAI_CLIENT,
-  OPENAI_CONFIG,
-} from './openai.client';
+import type { AppOpenAIRuntime } from '../libs/types/app.types';
+import { OPENAI_CLIENT, OPENAI_CONFIG } from './openai.client';
 import { OpenAIService } from './openai.service';
 
-/** Config is read once at boot; missing settings yield a not-ready service, not a crash. */
-@Module({
-  providers: [
-    {
-      provide: OPENAI_CONFIG,
-      useFactory: (): OpenAIConfig => loadOpenAIConfig(process.env),
-    },
-    {
-      provide: OPENAI_CLIENT,
-      inject: [OPENAI_CONFIG],
-      useFactory: createOpenAIClientFromConfig,
-    },
-    OpenAIService,
-  ],
-  exports: [OpenAIService],
-})
-export class OpenAIModule {}
+/**
+ * Config and client are decided once at boot by the entrypoint: main.ts builds the real
+ * SDK client (or none when not ready); main.fixture.ts injects the labeled fake.
+ * Registered once in AppModule and global, so every consumer shares that one client.
+ */
+@Module({})
+export class OpenAIModule {
+  static forRoot(runtime: AppOpenAIRuntime): DynamicModule {
+    return {
+      module: OpenAIModule,
+      global: true,
+      providers: [
+        { provide: OPENAI_CONFIG, useValue: runtime.config },
+        { provide: OPENAI_CLIENT, useValue: runtime.client },
+        OpenAIService,
+      ],
+      exports: [OpenAIService],
+    };
+  }
+}

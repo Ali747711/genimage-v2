@@ -17,6 +17,7 @@ lerna-debug.log*
 
 # Tests
 /coverage
+/coverage-e2e
 /.nyc_output
 
 # IDEs and editors
@@ -57,3 +58,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # Local runtime data (uploads, generated images)
 .data/
+
+# Fixture-mode storage (labeled fake outputs, test database only)
+.data-fixture/
