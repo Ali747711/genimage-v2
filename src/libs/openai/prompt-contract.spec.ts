@@ -36,6 +36,13 @@ function exactCopyRules(): string {
 const noNewTextSection = (): string =>
   assembleFinalPrompt('P', undefined, 'uz');
 
+/** One numbered generationPrompt step of the instructions, e.g. "5. Supporting elements: …". */
+function instructionStep(n: number): string | undefined {
+  return PROMPT_INSTRUCTIONS.split('\n').find((line) =>
+    line.startsWith(`${n}. `),
+  );
+}
+
 /** Every piece of text the server writes into either call. */
 function serverTexts(): string[] {
   return [
@@ -50,8 +57,8 @@ function serverTexts(): string[] {
 }
 
 describe('PROMPT_INSTRUCTIONS', () => {
-  it('is template version v2', () => {
-    expect(PROMPT_TEMPLATE_VERSION).toBe('prompt-contract.v2');
+  it('is template version v3', () => {
+    expect(PROMPT_TEMPLATE_VERSION).toBe('prompt-contract.v3');
   });
 
   it.each([
@@ -141,12 +148,10 @@ describe('PROMPT_INSTRUCTIONS', () => {
   });
 
   it('keeps unreadable micro-print unreadable and scopes legibility to the promotional copy', () => {
-    const step = (n: number): string | undefined =>
-      PROMPT_INSTRUCTIONS.split('\n').find((line) => line.startsWith(`${n}. `));
-    expect(step(2)).toMatch(
+    expect(instructionStep(2)).toMatch(
       /micro-print that is unreadable in image 1 stays as unreadable texture or plain areas[^\n]*never replaced with new legible words/i,
     );
-    expect(step(9)).toMatch(
+    expect(instructionStep(9)).toMatch(
       /no illegible or garbled lettering in the promotional copy/i,
     );
     // An unscoped legibility rule would invite clean, invented packaging text (the EVOS defect).
@@ -159,10 +164,23 @@ describe('PROMPT_INSTRUCTIONS', () => {
 
   it('allows only confirmed ingredients and fact-free decoration', () => {
     expect(PROMPT_INSTRUCTIONS).toMatch(
-      /ingredient or flavour[^\n]*visible in image 1 or stated in the brief/i,
+      /ingredients and flavours[^\n]*only when visible in image 1 or stated in the brief/i,
     );
     expect(PROMPT_INSTRUCTIONS).toMatch(
       /flowers near a perfume[^\n]*imply no unconfirmed product fact/i,
+    );
+  });
+
+  it('never lets supporting details read as extra items in the offer', () => {
+    expect(instructionStep(5)).toMatch(
+      /never look like additional menu items, side dishes, extra portions, drinks, dips or products/i,
+    );
+    expect(instructionStep(5)).toMatch(
+      /only as part of the product itself[^\n]*never as a separate portion or side/i,
+    );
+    expect(instructionStep(5)).toMatch(/napkin or tray/i);
+    expect(instructionStep(9)).toMatch(
+      /no extra food portions, sides, drinks or products beyond the offer/i,
     );
   });
 
