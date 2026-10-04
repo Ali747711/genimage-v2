@@ -32,7 +32,9 @@ npm run dev:fixture    # same, but the API uses the labeled fake OpenAI client (
 ```
 
 Or separately: `npm --prefix backend run start:dev` (real API), `npm --prefix backend run start:fixture`
-(fixture API) and `npm --prefix frontend run dev`. The Vite `/api` proxy to port 3001 is part of T4.
+(fixture API) and `npm --prefix frontend run dev`. Vite proxies `/api` to `127.0.0.1:3001` and keeps
+the browser's `Origin`; open the app at `http://127.0.0.1:5173` (the API accepts uploads and generations
+only from that origin or `http://localhost:5173`).
 `Ctrl+C` stops both processes started by `scripts/dev.mjs`.
 
 **Fixture mode** never reads `OPENAI_API_KEY` and never builds an SDK client. It uses the
@@ -49,7 +51,7 @@ call). Reads, previews and downloads never call OpenAI.
 
 ```bash
 npm run check:backend    # tsc, eslint (no --fix), unit tests, e2e tests against genimage_v2_test
-npm run check:frontend   # eslint, then tsc -b + vite build
+npm run check:frontend   # eslint, vitest unit tests, then tsc -b + vite build
 ```
 
 Backend e2e tests need the `genimage_v2_test` database (set `TEST_DATABASE_URL`, or the tests derive it

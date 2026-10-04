@@ -8,7 +8,7 @@
     "db:migrate": "npm --prefix backend run db:migrate",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
     "check:backend": "npm --prefix backend run check",
-    "check:frontend": "npm --prefix frontend run lint && npm --prefix frontend run build",
+    "check:frontend": "npm --prefix frontend run lint && npm --prefix frontend test && npm --prefix frontend run build",
     "check": "npm run check:backend && npm run check:frontend"
   }
 }

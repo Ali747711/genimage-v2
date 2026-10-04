@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS run reviewed 2026-10-04 (concept acceptable; packaging-text defect; not approved for publication); T3 complete (2026-10-04, offline/fixture); next T4
+Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS run reviewed 2026-10-04 (concept acceptable; packaging-text defect; not approved for publication); T3 complete (2026-10-04, offline/fixture); T4 complete (2026-10-04, connected to the fixture API; independent review PASS, HIGH fixed); next T5
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,15 +34,31 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: **T3 done**; **EVOS live run done and reviewed** (run `20261004T042440Z-evos`; see "T2 EVOS/basket live run"). A Codex visual review relayed by the owner found the concept acceptable, but the invented "NATURAL FOODS" packaging text blocks publication. T2 item 8 is ticked. **T4 in progress** (frontend delegate).
-- Completed work and evidence: T3 under "T3 checkpoint"; EVOS under "T2 EVOS/basket inputs" and "T2 EVOS/basket live run". Coordinator smoke files are in the session scratchpad only (not kept); the facts are recorded below.
-- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2` (unchanged by the EVOS run). `v2/frontend` `master` at `fe56e3e`. `v2/` docs `main`: the EVOS docs commit follows `5fd371e` (get its hash from `git log`).
-- Budget: first owner bound ≤2 prompt / ≤3 image / ≤$1.50: used 1 prompt + 2 image (≈$0.12); **1 prompt + 1 image stays reserved for the T5 connected-app run.** EVOS bound (≤1 prompt + ≤1 image, ≤$0.50) is **fully used** (≈$0.062). The spike ledger now holds 2 prompt + 3 image attempts. The T5 run goes through the app, not the spike CLI, so the ledger does not cap it: count it by hand against the reserve.
-- Blockers / remaining acceptance checks: the EVOS packaging-fidelity defect is kept for a later prompt improvement (not scheduled; any template change is a backend change and needs new evidence); the perfume sample facts are placeholders; owner review of uz/ru wording and the Cyrillic font; V2-05 needs the connected app (T5); T4 wiring and browser checks; T5 review of the connected app.
-- Running services owned by this session: none (fixture and real-mode test servers stopped; no tmux sessions). Port 3000 is the owner's `gpt-image-playground`; leave it. **A Vite process not started by this session (PID 52322, `v2/frontend`) listens on `[::1]:5173`**; leave it, and note that `--strictPort` on `127.0.0.1:5173` does not detect it. API port 3001. Start servers only in tmux with direct commands (a global hook blocks command text containing the npm dev-script phrase): fixture API `tmux new-session -d -s genimage-api-fixture "cd v2/backend && npm run build && node dist/main.fixture.js"`; frontend as before (`npx vite --host 127.0.0.1 --port 5173 --strictPort`).
-- Next action (fresh session):
-  1. **EVOS (T2 item 8): done and reviewed.** Make no further EVOS calls without a new bound.
-  2. **T4.** Delegate frontend wiring to `frontend-design-pro` with the `shadcn` skill: Vite `/api` proxy to `127.0.0.1:3001`, one typed API client implementing `GenerationClient`, using the API shapes under "T3 checkpoint → For T4". Wire against the fixture API (`mode: fixture`, labeled). No live calls in T4. Then verify, update this file, commit frontend then docs, and stop for a fresh session.
+- Current task / state: **T4 done** (all T4 items ticked; dashboard connected to the API and verified against the labeled fixture API; independent review PASS after the HIGH fix). T0–T4 are done. **Next: T5.**
+- Completed work and evidence: T4 under "T4 checkpoint"; screenshots, scripts, inputs and downloads in `evidence/t4/`. EVOS under "T2 EVOS/basket live run" (reviewed; the packaging defect is recorded).
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2` (unchanged in T4). `v2/frontend` `master` at `868749b` (T4). `v2/` docs `main`: the T4 docs commit follows `40859ea`.
+- **Left uncommitted on purpose:** `frontend/index.html` (favicon → `/picture.png`) and `frontend/public/picture.png`, changed at about 13:50 by someone other than the T4 delegate. Ask the owner whether to keep them (if kept, the link `type` should be `image/png`) or revert them. Do not commit or delete them without an answer.
+- Budget: the first owner bound (≤2 prompt / ≤3 image / ≤$1.50) has 1 prompt + 2 image used (≈$0.12). **1 prompt + 1 image is reserved for the T5 connected-app run and is already authorized by that bound.** The EVOS bound is fully used (≈$0.062). The T5 run goes through the app, which has no call ledger: make exactly one Generate click, never retry, and count it by hand. Any further live call needs a new owner bound.
+- Blockers / remaining acceptance checks:
+  - V2-05: the live connected-app run (T5).
+  - The T5 independent review of the connected app.
+  - Owner review of the dashboard, the uz/ru wording (T1b and T4 strings) and the Cyrillic font.
+  - The EVOS packaging-fidelity defect is kept for a later prompt improvement (not scheduled).
+  - The perfume sample facts are placeholders.
+  - The favicon question above.
+- Running services owned by this session: none after this checkpoint. The delegate's tmux sessions `genimage-api-fixture` and `genimage-web` were stopped at the checkpoint. A Mac shutdown at about 14:17 also ended the old stray Vite (PID 52322) and the owner's port-3000 app; do not restart the owner's app.
+  - API port 3001; web `http://127.0.0.1:5173`. Use `127.0.0.1`: the backend allows only the `127.0.0.1:5173` and `localhost:5173` origins.
+  - Start servers only in tmux with direct commands (a global hook blocks command text containing the npm dev-script phrase).
+  - Fixture API: `tmux new-session -d -s genimage-api-fixture "cd v2/backend && npm run build && node dist/main.fixture.js"`.
+  - Web: `tmux new-session -d -s genimage-web "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"`.
+  - Real API (T5 live run only): `node dist/main.js`. Do not run backend e2e tests while the fixture API is running (they share `genimage_v2_test`).
+  - The Playwright plugin browser cannot save attachment downloads (the tab goes blank); check downloads with a page `fetch` or standalone Playwright.
+- Next action (fresh session), **T5**:
+  1. Re-run the backend (`npm run check` in `backend/`) and frontend (`npm run check:frontend` at the root) gates. Map the existing T3 e2e and T4 browser evidence to T5 items 2–4; add only the missing focused checks.
+  2. Get a fresh independent review of the connected app: paid-call controls (frontend gating plus backend idempotency and busy handling), local origin restrictions, uploads and file access, and database safety.
+  3. Run the reserved live run in the browser on real mode: product + inspiration upload → prompt → image → saved preview → download. Before the click, state the inputs and that it uses the reserve. Record the generation ID, final prompt, model and settings, and the downloaded MIME type and dimensions (V2-05).
+  4. Show the owner the dashboard and the live result. Record their feedback, their wording review and the favicon and font decisions.
+  5. Write the final status and handoff, then verify, update this file, commit and stop.
 
 Fresh-session instruction:
 
@@ -500,16 +516,100 @@ Coordinator LOW notes:
 
 Requirements: V2-02 through V2-07.
 
-- [ ] Use one typed frontend API client and the Vite development-server `/api/*` proxy to NestJS on loopback. Keep API keys and database code out of the frontend.
-- [ ] Replace fixture interactions with uploads, generation submission, bounded status polling and saved-image downloads.
-- [ ] Preserve form inputs/current request ID for reload recovery, without secrets. Reuse the idempotency key on a network retry; use a new one for explicit new generation.
-- [ ] Display only real stages and server statuses, including busy, missing configuration, refusal, billing/quota errors, timeout and interrupted work. Stop polling terminal states and unmounted views.
-- [ ] Ensure Generate another is clearly a new paid request using current inputs. An earlier successful output remains accessible after a later failure.
-- [ ] Make the actual prompt available read-only; ensure copy/download actions never call OpenAI.
-- [ ] Adapt the playground's useful preview/timer patterns to the existing stack: large uncropped output, actual elapsed time, collapsed final prompt/settings metadata and understandable errors. Preserve the previous completed output during a new request or failure. Retain polling; do not introduce partial-image streaming.
-- [ ] Inspect the connected browser flow in both locales and all three target viewport widths; resolve actual layout/interaction defects.
+- [x] Use one typed frontend API client and the Vite development-server `/api/*` proxy to NestJS on loopback. Keep API keys and database code out of the frontend.
+- [x] Replace fixture interactions with uploads, generation submission, bounded status polling and saved-image downloads.
+- [x] Preserve form inputs/current request ID for reload recovery, without secrets. Reuse the idempotency key on a network retry; use a new one for explicit new generation.
+- [x] Display only real stages and server statuses, including busy, missing configuration, refusal, billing/quota errors, timeout and interrupted work. Stop polling terminal states and unmounted views.
+- [x] Ensure Generate another is clearly a new paid request using current inputs. An earlier successful output remains accessible after a later failure.
+- [x] Make the actual prompt available read-only; ensure copy/download actions never call OpenAI.
+- [x] Adapt the playground's useful preview/timer patterns to the existing stack: large uncropped output, actual elapsed time, collapsed final prompt/settings metadata and understandable errors. Preserve the previous completed output during a new request or failure. Retain polling; do not introduce partial-image streaming.
+- [x] Inspect the connected browser flow in both locales and all three target viewport widths; resolve actual layout/interaction defects.
 
 Evidence: a connected upload → prompt → image → download flow with labeled fixtures. This verifies wiring only; the reserved live connected-app check in T5 is required for V2-05.
+
+### T4 checkpoint — connected dashboard (2026-10-04, frontend `868749b`)
+
+**Delegation.** `frontend-design-pro` (`model: opus`, not Fable), told to load `shadcn`.
+- It reported loading the skill, running `shadcn info --json`, and reading the alert, button, badge, skeleton, empty, spinner and Attachment docs. It added no shadcn components.
+- A Mac shutdown at about 14:17 interrupted the run. The coordinator resumed the same agent; its work was intact on disk. It re-read its last file, restarted the servers and re-ran every check.
+- Independent review: a fresh `code-reviewer`, read-only (details below).
+- The coordinator re-ran every check and did its own browser pass.
+- **Fixture API only. No live calls in T4.**
+
+**Built (frontend only).**
+- **Proxy:** `vite.config.ts` proxies `/api` to `http://127.0.0.1:3001` with no `changeOrigin`, so the browser's `Origin` reaches the backend. A real browser upload returned 201; a curl POST through `:5173` with no Origin returned 403.
+- **One client:** `src/lib/api/` (`client`, `http`, `schemas`, `generation-request`, `upload-errors`).
+  - Responses are validated with `zod/mini`.
+  - URLs must be same-origin `/api/...`, and a download URL must be that generation's own route.
+  - Server `error.message` text is never shown.
+  - `GenerationClient` is now `loadConfig` / `loadLatest` / `getGeneration` / `submit` / `uploadAsset`, and `apiClient` is its only implementation. **The frontend fixture client, the dev switcher and `public/fixtures/fixture-poster.jpg` were removed.** Fixture runs now come only from the labeled backend fixture mode.
+- **Uploads:** an image is uploaded when it is selected (`POST /api/assets` with its role), and Attachment shows real uploading, uploaded and error states.
+  - Any rejection restores the previous image or gallery pick and shows a localized reason.
+  - Replacing or removing an image aborts its upload.
+  - Generate stays disabled while an upload is running.
+- **Submit and poll** (`lib/generation/{state,submission,poller,recovery}.ts`, `hooks/use-generation.ts`):
+  - Each Generate creates a fresh `crypto.randomUUID()` key. The pending `{key, body}` is saved before the POST.
+  - It is cleared on a definite answer: 2xx, 4xx, or 503 `not_configured`.
+  - It is kept as **unconfirmed** on a network error, a 5xx, or an unreadable 2xx. Unconfirmed offers **Resend** (same key and body) and **Discard** (clears the entry, then GETs config and latest only). **While unconfirmed, Generate, Generate another and Try again are disabled.** Nothing is ever resent automatically.
+  - Polling runs every 2 s, one request at a time, only while the status is active. It stops on a terminal status or unmount. After 5 failed reads it shows "lost" with a GET-only Reconnect.
+- **Reload recovery:**
+  - `sessionStorage` key `genimage.v2.form` holds the brief, the uploaded asset metadata or gallery id, and the pending submission. It holds no bytes, `blob:` URLs or secrets.
+  - On load, `/api/config` and `/api/generations/latest` decide what is shown. A stored pending entry is dropped when latest matches its body.
+  - **Deviation:** the current generation ID is not stored, because `/latest` covers the single-operator case (removed after review).
+- **Labels and results:**
+  - The sidebar shows connection, readiness and mode. Fixture mode replaces the paid notice with free local-test wording.
+  - The result shows: the server-timed elapsed counter; an uncropped `object-contain` preview; Download from the server `downloadUrl`; a collapsed read-only final prompt with Copy; a metadata line (model · size · quality · format · server duration); and an advisory "Model notes" alert with `conceptSummary` and `warnings`.
+  - A failed request's notes and prompt appear above "Previous result".
+- **i18n:** new uz/ru strings for connection, unconfirmed, rejection reasons, notes and mode. They were written by the model and **need owner review**, notably "Qayta yuborish" / "Отправить повторно", "Bekor qilish" / "Сбросить", "Model eslatmalari" / "Заметки модели" and "Server rejimi: test namunalari".
+- **Tests:** added Vitest (`test`, `test:coverage`), 10 files beside the modules. The root `check:frontend` now runs them.
+- **Dependencies:** `zod` 4.6.5; dev `vitest` 5.0.3 and `@vitest/coverage-v8` 5.0.3. `npm audit`: 7 high, all from the pre-existing `shadcn` CLI chain.
+- **Not part of T4:** the favicon change (`index.html` → `/picture.png`, plus new `public/picture.png`, about 13:50). The delegate reports it did not make it. It is left uncommitted pending the owner.
+
+**Checks (coordinator re-run after the review fixes).**
+- `npx tsc -p tsconfig.app.json --noEmit` and `-p tsconfig.node.json`: pass.
+- `npm run lint`: pass.
+- `npm run build`: pass. The bundle is 585 kB (186.7 kB gzip); Vite's >500 kB advisory was already there at 528 kB.
+- `npx vitest run --coverage`: **10 files, 111 tests.** Coverage on `src/lib/{api,generation,session}`: 99.56% statements, 98.87% branches.
+- No `console` and no `any` outside tests. Root `npm run check:frontend`: pass.
+
+**Browser — delegate** (standalone Playwright with system Chrome; scripts in `evidence/t4/scripts/`; about 90 screenshots in `evidence/t4/`):
+- **Main flow** at 1440/768/390 in uz and ru: a real upload (201); a gallery pick sends no request.
+  - **A double click sends 1 POST (202).** All three stages show, then completed.
+  - **The download is a PNG, 1024×1280.** Copy matches the shown prompt.
+  - **Read, copy and download send 0 POSTs.** No overflow.
+- **Reload mid-run:** 0 POSTs after the reload, and polling resumed.
+- **Failures:** refused, billing and timeout after a success keep the previous image downloadable. Busy returns 409 with a notice.
+- **Real outages:** API down at load, or stopped mid-run, then restarted → interrupted, with 0 POSTs.
+- **Mocked, labeled as such:** not configured (`/api/config` and a 503 POST); API-mode paid wording; 400 field errors.
+- **Injected:** a lost POST response → unconfirmed → Resend reuses the key and gets a 200 replay (no second server request); a send aborted before reaching the server survives a reload with 0 POSTs. **After the review fix:** Generate is blocked while unconfirmed; Discard sends 0 POSTs and only GETs config, latest and assets; a reload with a matching terminal latest shows no stale notice.
+- **Upload rejection:** every corrupt file the delegate could make is rejected by the client's decode check before upload. The server's real 400 `corrupt` was therefore injected, and the UI keeps the previous image.
+- **Keyboard:** focus goes to the result heading on generate; Resend and Reconnect are reachable with a visible focus ring.
+
+**Browser — coordinator** (Playwright plugin browser, fresh load from `about:blank`; screenshots `coord-01…03`):
+- **1440 uz:** the page seeded from `/latest` (the interrupted run with the earlier success kept).
+  - Real product upload (201, "Yuklandi") plus the `oval-mirror` pick → **a double click sent 1 POST (202)**.
+  - The session snapshot has form data and IDs only.
+  - **A reload mid-run sent 0 POSTs.** The timer continued from the server time, the run completed with a 1024×1280 `contain` preview, and the form text came back.
+  - Download fetch: 200, `image/png`, sent as an attachment, 1024×1280. Copy matched the shown prompt, including the verbatim `EXACT_COPY` block. 0 POSTs.
+- **390 ru:** `[fixture:billing]` after a success sent 1 POST and showed a localized alert with stage and charge wording. The previous image stays visible and downloadable. No targets under 44 px, no overflow.
+- **768 ru:** no overflow.
+- After the fixes, Generate is enabled after a failure. A fresh load had 0 console errors or warnings; earlier `useLocale`/`useCreatePost` errors appeared only after hot reloads in a long-open tab.
+- The coordinator's finding (failed-request notes shown below "Previous result") was fixed by the delegate.
+
+**Independent review (fresh `code-reviewer`, read-only): PASS with 1 HIGH, 2 MEDIUM, 1 LOW.**
+- **HIGH:** Generate stayed enabled while a submission was unconfirmed. A fresh-key click could pay twice if the lost POST had already finished. **Fixed:** the gate lives in the pure `canGenerate`; Discard was added; tests added.
+- **MEDIUM:** reload cleared a pending entry only on an active match. **Fixed:** it is also cleared on a terminal match (`recovery.ts`, tested).
+- **MEDIUM:** there are no hook-level tests (`use-generation`, `use-image-slot`, `use-session-recovery`); the logic they call is unit-tested and the browser runs cover the hooks. **Accepted as a limit** (no jsdom/RTL added).
+- **LOW:** the unused `generationId` in the session snapshot. **Removed.**
+- **Re-verification (same reviewer, read-only, after the fixes): PASS, no outstanding issues.** It found no remaining route to a fresh-key POST while unconfirmed. It traced the Inspiration page, keyboard activation (Base UI `useButton` honours `disabled`), the window between Discard and the refresh, reconnect-to-unreachable, and a reload with a non-matching latest (Discard is always available, so the operator is never stuck). It also confirmed the new tests check behaviour. vitest 111/111; tsc clean.
+
+**Not verified / limits.**
+- No real-mode run (no live calls). Not-configured was mocked only.
+- No server-only upload rejection is reachable from a browser, because the client decode check rejects those files first.
+- A restored image whose asset was deleted on the server shows a broken preview until it is replaced; Generate then gets a localized 400 `unknown_asset`.
+- The client keeps its own copies of the upload limits (equal to the server's) rather than reading them from `/api/config`.
+- Not checked: Safari, Firefox, screen-reader speech, OS drag-and-drop.
+- Already open: the UI language resets on reload, and Russian uses a fallback font.
 
 ## T5 — Focused verification, quality decision and handoff
 
@@ -530,12 +630,12 @@ Requirements: V2-08, V2-09 and remaining criteria.
 | Criterion | Task | Evidence / status |
 | --- | --- | --- |
 | V2-01 Local setup | T0, T3 | Partial: T0 baseline; T3 README, root and backend commands, `.env.example`, migrations applied to `genimage_v2`, real mode boots on it (GET-only check), fixture mode on `genimage_v2_test` (backend `93376f2`). A combined real-mode two-process run is pending T4/T5. |
-| V2-02 Dashboard UX | T1, T4 | Partial: full fixture dashboard verified at 390/768/1440 in uz and ru (T1b `fe56e3e`): keyboard forms, validation, all result states, no overflow. Real state feedback from the API pending T4; owner wording review open. |
-| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors browser-checked (T1). Server validation done in T3: type sniffing, 10 MiB, 30 MP, animated/APNG, corrupt, wrong-role/unknown/output-role IDs, unknown gallery id, combined 20 MiB (e2e + coordinator curl). Browser uploads through the API pending T4. |
-| V2-04 Real prompt preparation | T2, T4 | Partial: real spike prompt call (run `20261003T204028Z-auto`) used both images and seller data; validated output saved; final prompt keeps the copy verbatim and separates product identity from reference styling. Same path through the app pending T3/T4. |
+| V2-02 Dashboard UX | T1, T4 | Partial: fixture dashboard (T1b) and the connected dashboard (T4) verified at 390/768/1440 in uz and ru, with real server states from the fixture API: stages, busy, failures, interrupted, unreachable, lost, unconfirmed; not-configured mocked. Keyboard, focus and no overflow checked. Owner review of the dashboard and wording pending (T5). |
+| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors browser-checked (T1). Server validation done in T3: type sniffing, 10 MiB, 30 MP, animated/APNG, corrupt, wrong-role/unknown/output-role IDs, unknown gallery id, combined 20 MiB (e2e + coordinator curl). T4: browser uploads through the proxy (201), real 400 `unknown_asset` shown, a server `corrupt` rejection injected (the client decode check rejects corrupt files first), the previous image kept on rejection. |
+| V2-04 Real prompt preparation | T2, T4 | Partial: real spike prompt call (run `20261003T204028Z-auto`) used both images and seller data; validated output saved; final prompt keeps the copy verbatim and separates product identity from reference styling. The app path is wired (T3/T4) and verified with fixture responses; a live call through the app is pending T5. |
 | V2-05 Real finished post | T2, T4, T5 | Pending: isolated spike outputs exist (1024×1280 PNG); the connected browser run in T5 is still required (1 prompt + 1 image reserved). |
-| V2-06 Submission/recovery | T3, T4, T5 | Partial (API): idempotent replay/conflict, busy, a DB single-active index, concurrent submissions (one admitted) and restart → `interrupted` with no replay, verified with e2e tests and coordinator curl/restart checks (T3). Browser reload and double-click behaviour pending T4/T5. |
-| V2-07 Failures/secrets/files | T3, T4, T5 | Partial (API): safe error envelope and failure kinds (billing, refusal, timeout, storage, busy, not configured); sentinel key absent from responses and logs; storage containment incl. symlink escape; UUID-only file serving with `nosniff` (T3 e2e + independent review PASS). UI presentation pending T4. |
+| V2-06 Submission/recovery | T3, T4, T5 | Partial (API): idempotent replay/conflict, busy, a DB single-active index, concurrent submissions (one admitted) and restart → `interrupted` with no replay, verified with e2e tests and coordinator curl/restart checks (T3). T4 browser: a double click sends 1 POST; a reload mid-run sends 0 POSTs and resumes polling; Resend after a lost response replays the same key (200); Generate is blocked while unconfirmed (review HIGH fixed); restart mid-run → interrupted with 0 POSTs. Live confirmation in T5. |
+| V2-07 Failures/secrets/files | T3, T4, T5 | Partial (API): safe error envelope and failure kinds (billing, refusal, timeout, storage, busy, not configured); sentinel key absent from responses and logs; storage containment incl. symlink escape; UUID-only file serving with `nosniff` (T3 e2e + independent review PASS). T4: localized failure, busy, unreachable and lost states; server error text never shown; responses validated with same-origin URL checks; download from the server route with no POST. |
 | V2-08 Owner quality review | T2, T5 | Partial: owner accepted the perfume composition visually and prefers the automatic run `20261003T204028Z-auto` (seller facts were placeholders). EVOS run `20261004T042440Z-evos` done: 2 of each item, exact copy and no reference branding or prices, but invented "NATURAL FOODS" packaging text. Reviewed: concept acceptable, the owner's target is preferred, and the packaging text blocks publication. This was a Codex visual review relayed by the owner, not owner acceptance. Owner review of the connected app pending T5. |
 | V2-09 Verification | T5 | Pending |
 
@@ -576,6 +676,10 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | T3 API keeps the backend `SellerInput` names (`productDetails`); T4 maps the frontend `offerDetails` | Avoids renaming the T2 prompt contract and spike samples |
 | 2026-10-04 | Labeled fixture mode is a separate backend entrypoint (fake OpenAI client inside the real service, test DB only); the normal entrypoint never falls back to it | Needed for T3 inspection and T4 wiring without live calls; PRD rule that fixtures never replace a failed real request |
 | 2026-10-04 | EVOS evaluation closed as reviewed with a documented defect: the invented "NATURAL FOODS" packaging text blocks publication. Keep the packaging-fidelity issue for a later prompt improvement | Codex visual review relayed by the owner (not owner acceptance). No template change is scheduled; one would change the backend prompt contract and need new live evidence under a new bound |
+| 2026-10-04 | T4 client: upload on selection; pending `{key, body}` kept in sessionStorage until a definite answer; unconfirmed → manual Resend (same key) or Discard (GET-only refresh) with Generate blocked; no automatic resend; `/latest` decides reload state (no stored generation ID) | Delegate design, reviewed; Generate gating added after the independent review's HIGH finding |
+| 2026-10-04 | Frontend tests: Vitest 5.0.3 (node environment) for the pure logic; zod 4.6.5 (`zod/mini`) validates API responses; no jsdom/RTL hook tests | No frontend test framework existed; boundary validation per the owner's coding rules; hook tests deferred (review MEDIUM, accepted) |
+| 2026-10-04 | The frontend fixture client and dev switcher were removed; fixture runs come only from the labeled backend fixture mode | One fixture path; the PRD rule that fixtures never replace a failed real request |
+| 2026-10-04 | Open: favicon change (`index.html` → `/picture.png`, new `public/picture.png`) found uncommitted at T4, not made by the delegate | Ask the owner; left out of the T4 commit |
 | 2026-10-04 | Mutations require an exact allowed `Origin` (`ALLOWED_ORIGINS`); GETs are open; DNS-rebinding read exposure of non-secret data accepted for the loopback-only release | PRD §9.1; independent review LOW, accepted by the coordinator |
 
 ## Evidence and final handoff
@@ -599,3 +703,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04 T3 (`general-purpose` agent + `ali-nestjs`; independent `code-reviewer` PASS with 3 LOW notes; coordinator re-run and smoke tests): minimal NestJS API, Drizzle `assets`/`generations`, validated uploads, Origin guard, idempotent single-active generation task, startup interruption, downloads, labeled fixture mode, README and commands. build/tsc pass; eslint 0/0; jest 41 suites / 356 tests; e2e 6 suites / 73 tests on `genimage_v2_test` (created with owner approval). Migration applied to `genimage_v2`; real mode GET-only boot check. Backend commit `93376f2`. **No live OpenAI calls.** EVOS inputs recorded and dry run READY (`evidence/t2/dry-run-evos-output.txt`); the live run is pending.
 - 2026-10-04 T2 EVOS live run (coordinator; backend `93376f2`, no code change): one auto run `20261004T042440Z-evos` within the owner's EVOS bound (1 prompt + 1 image, ≈$0.062 estimated from returned usage). PNG 1024×1280. Coordinator check: quantities, exact copy, no TAALI branding or old prices pass; invented "NATURAL FOODS" packaging text fails; the flat-colour/handlebar view from the reference was not kept. Evidence `v2/evidence/t2/runs/20261004T042440Z-evos/`, `v2/evidence/t2/live-evos-console.txt`. Owner review pending.
 - 2026-10-04 T2 EVOS review (docs only): a Codex visual review, relayed by the owner, found the concept acceptable for T2. The owner's target is preferred for composition. The invented "NATURAL FOODS" packaging text blocks publication, and the sauce fine print is garbled. T2 item 8 closed as reviewed with that defect. This is not owner acceptance. No new calls.
+- 2026-10-04 T4 (`frontend-design-pro` + `shadcn` skill, resumed once after a Mac shutdown; independent `code-reviewer` PASS, its HIGH finding fixed and re-verified; coordinator re-run and own browser pass): Vite `/api` proxy, typed and validated API client, upload on selection, idempotent submit with unconfirmed Resend/Discard, polling, reload recovery, real server states and result details. tsc/lint/build pass; Vitest 10 files / 111 tests (99.6% statements on the new modules). Browser on the fixture API at 390/768/1440 in uz and ru: a double click sends 1 POST, reload sends 0 POSTs, the download is a 1024×1280 PNG, read/copy/download send 0 POSTs. Frontend commit `868749b`. Evidence `v2/evidence/t4/`. **No live calls.** The favicon change is left uncommitted pending the owner.
