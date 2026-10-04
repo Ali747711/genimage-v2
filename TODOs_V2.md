@@ -677,7 +677,7 @@ Requirements: V2-08, V2-09 and remaining criteria.
 
 ## T6 — Hybrid dashboard redesign (owner request after T5, 2026-10-04)
 
-Status: **awaiting owner review.** The implementation is verified and independently reviewed (PASS); frontend commit `26f22af`. Owner / working directory: coordinator in `v2/`; the delegate edited `v2/frontend/` only. Frontend `master` from `aabaae9`.
+Status: **owner review deferred by the owner (2026-10-04: "design improvements later").** The implementation is verified and independently reviewed (PASS); frontend commit `26f22af`. Owner / working directory: coordinator in `v2/`; the delegate edited `v2/frontend/` only. Frontend `master` from `aabaae9`.
 
 **Request.** Load the shadcn skill and redesign the whole dashboard design and layout, in the style of the [Meta AI image generator](https://www.meta.ai/ai-image-generator/) and the [OpenRouter models page](https://openrouter.ai/models?variant=free) ("real app like dashboards and layouts"). Fable may be used for design work. References captured at 1440 px: `evidence/t6/references/`.
 
@@ -762,6 +762,49 @@ Status: **awaiting owner review.** The implementation is verified and independen
 - The native file dialog opened from the `+` menu cannot be observed headless; the menu item shares its code with the Replace buttons, which were tested.
 - The bundle grew by 26 kB.
 - The owner's dev servers stay stopped until the owner restarts them.
+
+## T7 — Prompt contract v2 for better outputs (owner request, 2026-10-04)
+
+Status: active. Coordinator in `v2/`; the backend delegate edits `v2/backend/` only. Backend `master` from `93376f2`. T6 owner review is **deferred by the owner** ("design improvements later").
+
+**Request.** Improve the prompt preparation so the app generates better advertisements. Inputs: [PROMPT_IMPROVEMENT_LESSONS.md](PROMPT_IMPROVEMENT_LESSONS.md) (owner/Codex guidance; tracked as a T7 input on the owner's decision), the post-T5 run comparisons (`genImage/results/`), the Codex results review, and the EVOS packaging defect.
+
+**Owner decisions (2026-10-04, answers in this session):**
+- **Line breaks: wrapping is allowed.** Words, order, spelling, numbers and punctuation stay exact. A long copy line may wrap to fit the layout, but copy lines are never merged or reordered and words are never split. This resolves the open decision in the lessons file (§6) and the v1 contradiction between the generated prompt and the server's copy section.
+- **Prompt model for the test: Luna** (`gpt-6-luna`). The image model and settings stay fixed (Sunburst, 1024x1280, high, png), so only the template changes.
+- **Paid bound: 3 app runs, ≤ $0.40**: one v2 run each on the inputs that already have a v1 Luna baseline. Lavash: `101b1fc6`. EVOS basket: spike run `20261004T042440Z-evos`. Perfume mirror: `abcc502c`. One Generate each, no retries.
+- **Track `PROMPT_IMPROVEMENT_LESSONS.md` unchanged** in the docs repo.
+
+**In scope.** The server-owned prompt template and copy sections in `backend/src/libs/openai/prompt-contract.ts` (version bump to `prompt-contract.v2`), plus their tests. The ignored `.env` prompt model goes back to Luna.
+
+**Out of scope.** New stages (judges, editing, compositing), a schema change to the structured output, image-model or settings changes, frontend changes, and model selectors.
+
+**Plan.**
+1. Backend delegate (`general-purpose` + `ali-nestjs`): write v2 instructions and the copy-section wording; update the tests; no live calls.
+2. The coordinator reviews the template text and reruns the backend gates.
+3. Independent review of the wording for contradictions and test coverage.
+4. Commit the backend.
+5. Switch `.env` to Luna and run the 3 app runs (fixed inputs and briefs, as in the baselines).
+6. Save the outputs and a v1-vs-v2 comparison to `genImage/results/`.
+7. Owner review; update this file and commit.
+
+**Rollback.** Revert the backend commit (the template version is stamped on every run).
+
+**Definition of Done.**
+- [ ] `prompt-contract.v2` covers:
+  - art direction in the lessons-file order (hero → composition → material interaction → supporting elements → palette → lighting → typography), stated concretely;
+  - keeping the reference's defining features;
+  - purposeful scene detail instead of blanket minimalism;
+  - hero and count protection;
+  - no invented packaging text or claims;
+  - confirmed ingredients only;
+  - a designed typography treatment;
+  - the wrapping rule in both the prompt instructions and the server copy section.
+  The exact copy is still appended verbatim.
+- [ ] The backend gates pass (tsc, eslint, jest, e2e); tests cover the v2 rules and the verbatim copy.
+- [ ] The independent review finds no unresolved contradictions or HIGH findings.
+- [ ] 3 live v2 runs within the bound (≤ $0.40), each with its generation ID, final prompt, usage and cost recorded; outputs and the v1/v2 comparison saved in `genImage/results/`.
+- [ ] Owner preference recorded per input (v1 vs v2), with defects listed and not dismissed.
 
 ## Completion matrix
 
