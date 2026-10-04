@@ -1,7 +1,7 @@
 # TODOs v2 — Reference-guided Product Posts
 
 Date: 2026-10-04
-Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS concept open; next T3
+Status: T0 complete; T1 complete at fixture level (T1b, 2026-10-04; owner translation review open); T2 quality gate passed for perfume (owner, 2026-10-04), EVOS run approved and pending; T3 complete (2026-10-04, offline/fixture); next EVOS run, then T4
 Owner: user prepares projects and approves output quality; Claude implements within this specification
 Requirements: [PRD_V2.md](PRD_V2.md)
 Scope: local Vite + React + shadcn/ui / NestJS / PostgreSQL application, OpenAI only, two-image prompt preparation and complete poster generation, no editor
@@ -34,13 +34,15 @@ Apply this sequence after every completed **T0–T5**, and when pausing a partia
 
 ### Resume note — replace at each checkpoint
 
-- Current task / state: **T1b done; T1 complete at fixture level** (all T1 items ticked; dashboard runs on a labeled fixture client, no API). Owner review of uz/ru wording and the Cyrillic font question are open. T2 perfume gate passed; EVOS/basket still open (inputs not supplied). **Next task: T3.**
-- Completed work and evidence: T1b under "T1b checkpoint" (T1); screenshots `v2/evidence/t1b/` (delegate files plus `coord-*`, `fix-*`). T2 live runs `v2/evidence/t2/runs/`.
-- Repositories / branches / checkpoint references: `v2/backend` `master` at `4ed0f6a`. `v2/frontend` `master` at `fe56e3e`. `v2/` docs `main`: this checkpoint's docs commit follows `b8fac0c` (get its hash from `git log`).
-- Budget: owner bound ≤2 prompt / ≤3 image calls / ≤$1.50. Used 1 prompt + 2 image calls (≈$0.12 estimated). **Remaining 1 prompt + 1 image is reserved for the T5 connected-app run.** Spike caps are exhausted; any other live call needs a new owner bound.
-- Blockers / remaining acceptance checks: EVOS/basket inputs not provided; seller facts in the sample are placeholders (fine for tests, not for a real post); owner review of uz/ru wording and whether to add a Cyrillic-capable font; V2-05 needs the connected app (T5); all V2 criteria except the recorded partials remain open.
-- Running services owned by this session: none (the T1b delegate's `genimage-fe` Vite session was stopped at this checkpoint). Port 3000 is the owner's `gpt-image-playground` Next.js server — not ours; leave it. Planned API port 3001. To restart the frontend: `tmux new-session -d -s genimage-fe "cd v2/frontend && npx vite --host 127.0.0.1 --port 5173 --strictPort"` — a global hook blocks any command text containing the npm dev-script phrase, even inside tmux or a heredoc.
-- Next action (fresh session): start **T3** — the minimal NestJS API and local storage (all T3 items). Delegate to a `general-purpose` agent that loads `ali-nestjs`; backend files only; Drizzle, no Prisma/BullMQ/queue/worker. Reuse the T2 `OpenAIService`, prompt contract and error mapping. Pass the T3 inputs listed under "T1b checkpoint → For T3/T4" (MiB limits, code-point counts, trimmed required fields, the 8 gallery ids, failure kinds incl. `storage`, `mayChargeAgain` meaning) and PRD §5.1, §6, §9. No live OpenAI calls in T3 (fixture responses only; the 1 prompt + 1 image reserve stays for T5). Migrations only on `genimage_v2`. Independent review of upload/file access, origin checks and paid-call controls before the checkpoint. Then verify, update this file, commit backend then docs, and stop for a fresh session.
+- Current task / state: **T3 done** (all T3 items ticked; verified offline with fixture OpenAI responses and `genimage_v2_test`; independent review PASS). Migrations applied to `genimage_v2` (empty tables). EVOS/basket inputs supplied and the run is owner-approved but **not yet run**. **Next: the EVOS live run (small T2 item), then T4.**
+- Completed work and evidence: T3 under "T3 checkpoint"; EVOS inputs under "T2 EVOS/basket inputs". Coordinator smoke files are in the session scratchpad only (not kept); the facts are recorded below.
+- Repositories / branches / checkpoint references: `v2/backend` `master` at `93376f2`. `v2/frontend` `master` at `fe56e3e` (unchanged in T3). `v2/` docs `main`: this checkpoint's docs commit follows `1185e0f` (get its hash from `git log`).
+- Budget: first owner bound ≤2 prompt / ≤3 image / ≤$1.50: used 1 prompt + 2 image (≈$0.12); **1 prompt + 1 image stays reserved for the T5 connected-app run.** Separate owner bound for EVOS: **≤1 prompt + ≤1 image, ≤$0.50**, unused. The spike ledger (`evidence/t2/runs/ledger.jsonl`) holds 1 prompt + 2 image attempts, so the EVOS run uses cumulative caps `--max-prompt-calls 2 --max-image-calls 3` (allows exactly one more of each).
+- Blockers / remaining acceptance checks: EVOS run and owner review pending; the perfume sample facts are placeholders; owner review of uz/ru wording and the Cyrillic font; V2-05 needs the connected app (T5); T4 wiring and browser checks; T5 review of the connected app.
+- Running services owned by this session: none (fixture and real-mode test servers stopped; no tmux sessions). Port 3000 is the owner's `gpt-image-playground`; leave it. **A Vite process not started by this session (PID 52322, `v2/frontend`) listens on `[::1]:5173`**; leave it, and note that `--strictPort` on `127.0.0.1:5173` does not detect it. API port 3001. Start servers only in tmux with direct commands (a global hook blocks command text containing the npm dev-script phrase): fixture API `tmux new-session -d -s genimage-api-fixture "cd v2/backend && npm run build && node dist/main.fixture.js"`; frontend as before (`npx vite --host 127.0.0.1 --port 5173 --strictPort`).
+- Next action (fresh session):
+  1. **EVOS run (T2 item 8).** Owner-confirmed sample `evidence/t2/samples/evos-double-seti-basket.json`; dry run already READY (`evidence/t2/dry-run-evos-output.txt`). Run from `v2/backend`: `npm run spike:openai -- --sample ../evidence/t2/samples/evos-double-seti-basket.json --out ../evidence/t2/runs --label evos --live --max-prompt-calls 2 --max-image-calls 3`. Never retry; a failure ends it. Show the output next to `genImage/Double Seti Velosiped Savati.png` and record owner feedback. Check: 2 of each item, exact two copy lines, no invented sauce names, no TAALI branding, no 35 000/55 000 prices. Docs commit, no backend change.
+  2. **T4.** Delegate frontend wiring to `frontend-design-pro` with the `shadcn` skill: Vite `/api` proxy to `127.0.0.1:3001`, one typed API client implementing `GenerationClient`, using the API shapes under "T3 checkpoint → For T4". Wire against the fixture API (`mode: fixture`, labeled). No live calls in T4. Then verify, update this file, commit frontend then docs, and stop for a fresh session.
 
 Fresh-session instruction:
 
@@ -330,22 +332,142 @@ Evidence: real API outputs and attributable owner quality feedback. If generatio
 
 **Open in T2 (updated after owner review).** Only the EVOS/basket concept remains (inputs not supplied; needs a new bound). Owner review and the auto-vs-manual preference are recorded above. Resolved this session: model access, real output, PRD 4.1 inspection, manual baseline, owner bound, sample confirmation. Product image is only 360×360, which may limit fidelity. Undici gives up after about 300 s without response headers whatever the timeout; a longer wait needs a custom Agent. Gallery pick #6 (`…6966574421953611…`) has a visible "Prompt:" text overlay, which contradicts T0's exclusion rule; replace it in T1b.
 
+### T2 EVOS/basket inputs (2026-10-04, during T3) — approved, not yet run
+
+**Inputs supplied by the owner** in `genImage/` (originals unchanged):
+
+| File | Role | Format |
+| --- | --- | --- |
+| `images.jpeg` (EVOS "Lavash Time Combo") | Product input | JPEG 335×597 |
+| `From Klickpin.com- 952370652479242171-pin-id-952370652479242171.jpg` (TAALI yellow basket) | Inspiration | JPEG 736×1308 |
+| `Double Seti Velosiped Savati.png` (owner's green basket ad) | Quality target only; never sent | PNG 1122×1402 |
+
+**Seller facts and bound (owner-confirmed, this session).**
+- Name: "Double Seti". Details: "2 ta wrap, 2 ta kartoshka, 2 ta Pepsi, 2 ta sous." No price.
+- Exact copy, two lines: `EVOS YANGILIK! Double Seti` / `2 TA WRAP + 2 TA KARTOSHKA + 2 TA PEPSI + 2 TA SOUS`.
+- Instruction: use the bicycle-basket composition with EVOS green brand colours and the full set in the basket. Language: uz.
+- Saved as `evidence/t2/samples/evos-double-seti-basket.json`.
+- New bound: **≤1 prompt + ≤1 image call, ≤$0.50**, separate from the T5 reserve.
+
+**Dry run** (2026-10-04, backend `93376f2`, `evidence/t2/dry-run-evos-output.txt`):
+- READY. No client was constructed and the key was not read.
+- Seller input is valid, with 2 copy lines.
+- Planned calls: 1 prompt + 1 image. No run folder or ledger write.
+
+**Risks to check in review.**
+- Image 1 shows one of each item, so "2 of each" relies on the brief.
+- The owner's target shows sauce names that are not in the input; invented names count as failures.
+- The 335×597 input may limit EVOS packaging fidelity.
+- TAALI branding and the input's 35 000 / 55 000 prices must not appear.
+- The run is deferred to a fresh session by the checkpoint rule; see the resume note.
+
 ## T3 — Implement the minimal NestJS API and local storage
 
 Requirements: V2-01, V2-03, V2-06, V2-07.
 
-- [ ] Add small assets, generations, openai and database modules; thin controllers and cohesive services. Apply ali-nestjs naming/layer rules without importing its Prisma/BullMQ example stack.
-- [ ] Add validated configuration and safe .env.example files. Missing OpenAI settings produce nonsecret readiness and disable generation; fixture UI stays available.
-- [ ] Define only assets/generations metadata tables with Drizzle migrations. Apply migrations only to the confirmed v2 application database/schema, preserving v1 and other data.
-- [ ] Implement validated uploads: type/bytes/decoded size/animation checks, explicit roles, alpha and orientation handling, UUID storage paths, size limits and storage-root confinement.
-- [ ] Implement the small PRD API with consistent typed responses/errors. Serve images by stored UUID; use safe filenames/content headers; validate local mutation origins. Bind to loopback for this unauthenticated local release.
-- [ ] Implement idempotent submission with a unique key and input fingerprint. Same key/input returns the existing request; changed input conflicts. Check existing requests before busy admission. Prevent races between new submissions; permit one active generation and return a busy error for another.
-- [ ] Persist accepted state and launch the two-call task in the NestJS process after admission. Persist validated prompt before image dispatch, validate/write output before completed state, and release the active slot on every failure.
-- [ ] At startup, mark nonterminal requests interrupted; do not automatically replay calls. Timeouts/network uncertainty must be visible and must not trigger hidden regeneration. Save known successful prompt/output assets even when a later local step fails.
-- [ ] Implement latest/current-result queries and download with no provider call. Preserve the previous successful output while a newer request runs or fails.
-- [ ] Add a concise README and convenient commands for frontend, backend, migration and checks. No queue worker, Redis, job dashboard or extra task tracker.
+- [x] Add small assets, generations, openai and database modules; thin controllers and cohesive services. Apply ali-nestjs naming/layer rules without importing its Prisma/BullMQ example stack.
+- [x] Add validated configuration and safe .env.example files. Missing OpenAI settings produce nonsecret readiness and disable generation; fixture UI stays available.
+- [x] Define only assets/generations metadata tables with Drizzle migrations. Apply migrations only to the confirmed v2 application database/schema, preserving v1 and other data.
+- [x] Implement validated uploads: type/bytes/decoded size/animation checks, explicit roles, alpha and orientation handling, UUID storage paths, size limits and storage-root confinement.
+- [x] Implement the small PRD API with consistent typed responses/errors. Serve images by stored UUID; use safe filenames/content headers; validate local mutation origins. Bind to loopback for this unauthenticated local release.
+- [x] Implement idempotent submission with a unique key and input fingerprint. Same key/input returns the existing request; changed input conflicts. Check existing requests before busy admission. Prevent races between new submissions; permit one active generation and return a busy error for another.
+- [x] Persist accepted state and launch the two-call task in the NestJS process after admission. Persist validated prompt before image dispatch, validate/write output before completed state, and release the active slot on every failure.
+- [x] At startup, mark nonterminal requests interrupted; do not automatically replay calls. Timeouts/network uncertainty must be visible and must not trigger hidden regeneration. Save known successful prompt/output assets even when a later local step fails.
+- [x] Implement latest/current-result queries and download with no provider call. Preserve the previous successful output while a newer request runs or fails.
+- [x] Add a concise README and convenient commands for frontend, backend, migration and checks. No queue worker, Redis, job dashboard or extra task tracker.
 
 Evidence: inspected API behavior with fixture OpenAI responses and a confirmed isolated test database. No real provider calls from this phase's automated checks.
+
+### T3 checkpoint — minimal API and storage (2026-10-04, backend `93376f2`)
+
+**Delegation.** `general-purpose` agent; it reported loading `ali-nestjs` and reading its REST/tooling references, using only the naming/layering rules (one domain per folder, thin controllers, repositories as the only table readers, `*.client.ts` for storage, pure logic/DTOs/enums/types under `src/libs/`). No Prisma, BullMQ, GraphQL or Mongoose. `OpenAIService` and the prompt contract are unchanged. Independent review: fresh `code-reviewer`, read-only, **PASS**. The coordinator re-ran every check and did its own fixture and real-mode smoke tests.
+
+**Test database.** On the owner's choice in this session, the coordinator created the empty local database `genimage_v2_test` (OS role `mac`). Test helpers, e2e tests and fixture mode refuse any other database name. v1's `genimage_test` is untouched.
+
+**Built.**
+- **Dependencies:** `drizzle-orm` 0.45.3 and `pg` 8.23.1; dev `drizzle-kit` 0.31.11, `@types/pg`, `@types/multer`. Multer comes with `@nestjs/platform-express`. `npm audit`: 4 moderate, dev-only (drizzle-kit → esbuild ≤0.24.2); the suggested fix downgrades drizzle-kit, so it was not applied.
+- **Modules:** `database`, `assets`, `generations`, `public-config`, `fixture`, `http`, plus the existing `openai`. Shared code is under `src/libs/`. The scaffold hello-world controller was removed.
+- **Schema:**
+  - Tables `assets` and `generations`, plus `drizzle.__drizzle_migrations`. Migration `drizzle/0000_init.sql`.
+  - Unique indexes: `generations_idempotency_key_uq`, `generations_single_active_uq` (one active row at most) and `assets_gallery_file_uq`.
+  - Check constraints on gallery and output source, and on positive sizes.
+  - Per-call request IDs, returned usage (null when absent) and durations.
+- **Config:** zod-validated. `.env` names are allowlisted and the process environment wins. Refuses a non-loopback `API_HOST`. New `ALLOWED_ORIGINS` (loopback origins only; default `http://127.0.0.1:5173,http://localhost:5173`). `.env.example` contains no real values.
+- **Uploads:**
+  - Memory multer with limits. Server-side sniffing allows JPEG/PNG/static WebP only, ≤10 MiB, ≤30 MP.
+  - Animated WebP and APNG are rejected; a new `acTL` check was needed because libvips reads only the first frame. Corrupt files are rejected.
+  - Alpha is kept. EXIF orientation is normalized only when needed, otherwise the bytes are stored unchanged.
+  - Files are written temp → rename, stored under UUID paths, and checked for root containment lexically on write and by `realpath` on read.
+- **Gallery:** `backend/gallery/` holds the 8 files, sha256-identical to the frontend copies. A gallery pick becomes an `inspiration` asset (source `gallery`, deduplicated by sha256), so every generation references asset IDs.
+- **Generations:**
+  - Admission order: validate → idempotent replay (same fingerprint) or 409 → readiness 503 → busy 409 → insert. It runs under an in-process serial lock and is backed by the unique indexes.
+  - The task runs in-process after the 202. The prompt is saved before the image call. Output is validated, then written, then the request is marked completed.
+  - Safe error `{stage, kind, outcomeUnknown, mayChargeAgain, message}`. The slot is released on every outcome. No retries (`maxRetries: 0`).
+  - At startup, unfinished rows are marked `interrupted` (kind `unknown`, outcome unknown, may have been charged); nothing is replayed.
+- **Fixture mode:**
+  - `src/main.fixture.ts` (`npm run start:fixture`). It reads only non-OpenAI env names and never the key.
+  - It forces `genimage_v2_test` (migrated on start, name-guarded) and stores files in `.data-fixture/` (ignored).
+  - A fake client runs inside the real `OpenAIService`. Output is a 1024×1280 PNG labeled "FIXTURE — Local test output, not generated by OpenAI".
+  - `mode: fixture` and `source: fixture`. Markers `[fixture:slow|refused|billing|timeout]` in the creative instructions select a scenario.
+  - `main.ts` never imports fixture code.
+- **Commands and docs:** backend scripts `db:migrate`, `db:generate`, `start:fixture`, `start:fixture:prod`, `test:e2e:cov`, `check`. Docs repo: `README.md`, a scripts-only `package.json` and `scripts/dev.mjs` (starts both processes; `--fixture`; Ctrl+C stops both; no dependencies).
+
+**Checks (coordinator re-run, backend `93376f2` working tree before commit).**
+- `npm run build` pass. `npx tsc --noEmit` pass. `npx eslint "{src,apps,libs,test,scripts}/**/*.ts"`: 0 errors, 0 warnings (the old `main.ts` warning is gone).
+- `npx jest`: 41 suites / 356 tests. `npm run test:e2e` (against `genimage_v2_test`): 6 suites / 73 tests.
+- Delegate-reported coverage: new services, repositories and controllers 91–100%; all source 87.6% in the e2e coverage run.
+- The e2e tests cover every upload, admission, flow, failure, startup, download and secret case in the T3 brief, including concurrent submissions, the DB single-active index, symlink escape and code-point limits (120 vs 121 Cyrillic letters, emoji).
+
+**Coordinator smoke tests (2026-10-04).**
+- **Fixture API on 127.0.0.1:3001.** `/api/config` returned `ready`, `fixture`, binary-MiB limits, code-point text limits and 8 gallery entries.
+  - Product upload of the 360×360 perfume PNG → 201. Generation with gallery `oval-mirror` → 202. Same key again → 200 with the same id.
+  - Same key with changed input → 409 `idempotency_conflict`. A new key while active → 409 `busy`.
+  - The run passed through `preparing_prompt` → `generating_image` → `completed` in 4.3 s.
+  - The view has `source: fixture`, settings, output 1024×1280 and a fixture warning; the final prompt ends with the verbatim `EXACT_COPY` block.
+  - Download: `attachment; filename="genimage-20261004-041743-42954790.png"`, `nosniff`, PNG 1024×1280, visibly labeled FIXTURE.
+  - `latest` and `latestSuccessful` both returned this run.
+- **Rejections:**
+  - Missing, `null` and foreign Origin → 403.
+  - A fake GIF sent as `image/png` → 400 `unsupported_format`.
+  - `..%2F..%2F.env` → 400 `invalid_id`; `/assets/../../.env` → 404.
+  - Unknown UUID → 404. A product asset sent as the inspiration → 400 `wrong_asset_role`.
+- **Restart:** a `[fixture:slow]` run was killed mid-prompt. After restart it was `interrupted` with `outcomeUnknown: true`, the prompt stayed empty and nothing was replayed.
+- **Migration and real mode:** `npm run db:migrate` applied `0000_init` to **`genimage_v2`** (2 tables, 1 migration row, 0 rows). Real mode (`node dist/main.js`) connected to `genimage_v2` and `/api/config` returned `ready`/`api`; **only GETs were sent**. No `sk-` string appeared in the responses or the log. All servers stopped.
+
+**Independent review (fresh `code-reviewer`, read-only): PASS, 0 critical/high/medium.** It checked paid-call controls, uploads and file access, Origin handling (case, suffix spoofing, `null`), secrets and errors, and database guards. LOW notes, accepted:
+1. `assertCombinedInputSize` in `libs/image/image-inspection.ts` (from T2) is unused by the app; the combined check is in `GenerationsService`.
+2. GETs have no Origin check, so a DNS-rebinding page could read the operator's non-secret data (seller text, images). This is accepted for the loopback-only release.
+3. The gallery find-then-insert is safe only because one process runs; a second process could produce a generic 500.
+
+Coordinator LOW notes:
+- If recording a failure in the database itself fails, the row stays active and new requests get `busy` until a restart marks it interrupted.
+- The field message reads "Expected a inspiration image" (grammar, cosmetic).
+
+**Deviations, accepted by the coordinator.**
+- The gallery lives in `backend/gallery/` (not `assets/inspiration/`).
+- New env name `ALLOWED_ORIGINS`.
+- Oversize upload → 413 (not 400).
+- An idempotent replay → 200 with the current status.
+- An APNG check was added; it applies to generated output too.
+- Fixture mode migrates the test database on start.
+- Interrupted → kind `unknown`, `mayChargeAgain: true`.
+- If a later step fails after the output file is saved, `output_asset_id` is kept but the view shows `output: null`, because download is for completed results only.
+- EXIF rotation re-encodes once (JPEG/WebP quality 95, PNG lossless).
+
+**For T4.**
+- **Request body:** `{ productAssetId, inspiration: { assetId } | { galleryId }, seller: { productName, productDetails?, exactText?, creativeInstructions, posterLanguage } }`. The frontend `offerDetails` maps to `productDetails`.
+- **Headers:** `Idempotency-Key` is 16–128 characters of `[A-Za-z0-9_-]`; JSON only.
+- **Responses:** errors are `{ error: { code, message, fields? } }`. 503 `not_configured` → readiness; 409 `busy` → refused/busy; 409 `idempotency_conflict`; 413 `file_too_large`.
+- **Generation view:** matches the frontend `Generation` type, plus `inputs`, `conceptSummary`, `warnings`, `createdAt`, `updatedAt` and `completedAt`. Show `warnings` with the result.
+- **Readiness and labels:** `/api/config` `mode: fixture` must show a visible fixture label in the UI.
+- **Proxy:** the Vite proxy must keep the browser's `Origin` (the backend checks it exactly).
+
+**Not verified / limits.**
+- The root `dev.mjs` was only tested in fixture mode (by the delegate).
+- No live calls were made in T3.
+- No browser has used the API yet (T4).
+- The DNS-rebinding GET exposure is accepted, see above.
+- Old uploads are never cleaned up (manual, per PRD).
 
 ## T4 — Connect the dashboard to the real flow
 
@@ -380,14 +502,14 @@ Requirements: V2-08, V2-09 and remaining criteria.
 
 | Criterion | Task | Evidence / status |
 | --- | --- | --- |
-| V2-01 Local setup | T0, T3 | Partial: T0 baseline recorded, `genimage_v2` created, scaffold checks pass. Documented run commands pending T3. |
+| V2-01 Local setup | T0, T3 | Partial: T0 baseline; T3 README, root and backend commands, `.env.example`, migrations applied to `genimage_v2`, real mode boots on it (GET-only check), fixture mode on `genimage_v2_test` (backend `93376f2`). A combined real-mode two-process run is pending T4/T5. |
 | V2-02 Dashboard UX | T1, T4 | Partial: full fixture dashboard verified at 390/768/1440 in uz and ru (T1b `fe56e3e`): keyboard forms, validation, all result states, no overflow. Real state feedback from the API pending T4; owner wording review open. |
-| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors reject wrong type, oversize, corrupt and multi-file input; gallery selection and pick/upload replacement work (browser-checked). Server validation and wrong-role/unknown IDs pending T3/T4. |
+| V2-03 Inputs | T1, T3, T4 | Partial: client-side selectors browser-checked (T1). Server validation done in T3: type sniffing, 10 MiB, 30 MP, animated/APNG, corrupt, wrong-role/unknown/output-role IDs, unknown gallery id, combined 20 MiB (e2e + coordinator curl). Browser uploads through the API pending T4. |
 | V2-04 Real prompt preparation | T2, T4 | Partial: real spike prompt call (run `20261003T204028Z-auto`) used both images and seller data; validated output saved; final prompt keeps the copy verbatim and separates product identity from reference styling. Same path through the app pending T3/T4. |
 | V2-05 Real finished post | T2, T4, T5 | Pending: isolated spike outputs exist (1024×1280 PNG); the connected browser run in T5 is still required (1 prompt + 1 image reserved). |
-| V2-06 Submission/recovery | T3, T4, T5 | Pending |
-| V2-07 Failures/secrets/files | T3, T4, T5 | Partial: secret-safe OpenAI error mapping unit-tested offline. API, UI and file-path checks pending. |
-| V2-08 Owner quality review | T2, T5 | Partial: owner accepted the perfume composition visually and prefers the automatic run `20261003T204028Z-auto` (seller facts were placeholders). EVOS not evaluated (inputs not supplied); owner review of the connected app pending T5. |
+| V2-06 Submission/recovery | T3, T4, T5 | Partial (API): idempotent replay/conflict, busy, a DB single-active index, concurrent submissions (one admitted) and restart → `interrupted` with no replay, verified with e2e tests and coordinator curl/restart checks (T3). Browser reload and double-click behaviour pending T4/T5. |
+| V2-07 Failures/secrets/files | T3, T4, T5 | Partial (API): safe error envelope and failure kinds (billing, refusal, timeout, storage, busy, not configured); sentinel key absent from responses and logs; storage containment incl. symlink escape; UUID-only file serving with `nosniff` (T3 e2e + independent review PASS). UI presentation pending T4. |
+| V2-08 Owner quality review | T2, T5 | Partial: owner accepted the perfume composition visually and prefers the automatic run `20261003T204028Z-auto` (seller facts were placeholders). EVOS inputs supplied and the run approved (≤1 prompt + ≤1 image, ≤$0.50); not yet run. Owner review of the connected app pending T5. |
 | V2-09 Verification | T5 | Pending |
 
 ## Working baseline and decisions
@@ -422,6 +544,11 @@ Working directory / repository / branch: `genImage/v2/` (docs repo, `main`); `v2
 | 2026-10-04 | Frontend `FailureKind` = backend `OpenAIErrorKind` + `storage` + `unknown` | Coordinator fix in T1b so T4 can show billing/refusal/timeout/configuration errors (V2-07) |
 | 2026-10-04 | Frontend type check is `npx tsc -p tsconfig.app.json --noEmit`; the scaffold's `npm run typecheck` checks no files | Found in T1b; earlier "typecheck pass" records were no-ops (builds still type-checked) |
 | 2026-10-04 | Open: Cyrillic-capable font for Russian (Outfit/Space Grotesk lack Cyrillic; system fallback today) | Owner decision; changes the scaffold font setup |
+| 2026-10-04 | Created local test database `genimage_v2_test` for e2e tests and fixture mode; app data stays in `genimage_v2` | Owner choice in the T3 session (over a schema inside `genimage_v2` or no DB tests) |
+| 2026-10-04 | EVOS/basket run: owner-confirmed seller facts (no price) and a separate bound ≤1 prompt + ≤1 image, ≤$0.50 | Owner answer in the T3 session; run deferred to the next fresh session by the checkpoint rule |
+| 2026-10-04 | T3 API keeps the backend `SellerInput` names (`productDetails`); T4 maps the frontend `offerDetails` | Avoids renaming the T2 prompt contract and spike samples |
+| 2026-10-04 | Labeled fixture mode is a separate backend entrypoint (fake OpenAI client inside the real service, test DB only); the normal entrypoint never falls back to it | Needed for T3 inspection and T4 wiring without live calls; PRD rule that fixtures never replace a failed real request |
+| 2026-10-04 | Mutations require an exact allowed `Origin` (`ALLOWED_ORIGINS`); GETs are open; DNS-rebinding read exposure of non-secret data accepted for the loopback-only release | PRD §9.1; independent review LOW, accepted by the coordinator |
 
 ## Evidence and final handoff
 
@@ -441,3 +568,4 @@ Append concise entries here: date, environment/revision, command or review, pass
 - 2026-10-04 T2 live spike (general-purpose agent + `ali-nestjs` for the manual mode; independent `code-reviewer` PASS; coordinator re-run and live runs): backend `4ed0f6a`; build/tsc/eslint pass, jest 22 suites / 255 tests, e2e 1/1. Owner bound ≤2/≤3/≤$1.50. Live: auto run `20261003T204028Z-auto` (prompt + image) and manual baseline `20261003T204153Z-manual` (image only), both 1024×1280 PNG, exact copy readable in both; ≈$0.12 estimated from returned usage. Evidence `v2/evidence/t2/runs/`. Owner quality review pending; V2-05 still needs the connected app.
 - 2026-10-04 T2 owner review: both outputs judged visually publishable; automatic run preferred; no product distortion or copy errors reported; seller facts confirmed to be placeholders. Perfume quality gate passed; EVOS concept open. Docs only; no new calls.
 - 2026-10-04 T1b (`frontend-design-pro` + `shadcn` skill; coordinator review, one failure-kind fix, own browser pass): step 3 fields and validation, 8-image gallery with exactly one inspiration, uz/ru UI, all result states, labeled fixture client. `tsc -p tsconfig.app.json` / lint / build pass (528 kB chunk warning). Playwright at 390/768/1440 in uz and ru: 0 fetch/XHR, no overflow, uncropped preview, 0 console errors on fresh loads. Frontend commit `fe56e3e`; screenshots `v2/evidence/t1b/`. T1 complete at fixture level; owner wording review and Cyrillic font open. No backend changes, no paid calls.
+- 2026-10-04 T3 (`general-purpose` agent + `ali-nestjs`; independent `code-reviewer` PASS with 3 LOW notes; coordinator re-run and smoke tests): minimal NestJS API, Drizzle `assets`/`generations`, validated uploads, Origin guard, idempotent single-active generation task, startup interruption, downloads, labeled fixture mode, README and commands. build/tsc pass; eslint 0/0; jest 41 suites / 356 tests; e2e 6 suites / 73 tests on `genimage_v2_test` (created with owner approval). Migration applied to `genimage_v2`; real mode GET-only boot check. Backend commit `93376f2`. **No live OpenAI calls.** EVOS inputs recorded and dry run READY (`evidence/t2/dry-run-evos-output.txt`); the live run is pending.
