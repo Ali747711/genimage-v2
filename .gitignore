@@ -1,5 +1,4 @@
-# This repository tracks only the v2 planning documents.
-# frontend/ and backend/ are separate Git repositories.
-/frontend/
-/backend/
+# One combined repository (owner decision, 2026-10-04): docs at the root,
+# frontend/ and backend/ keep their own .gitignore files (node_modules, dist,
+# .env, .data and other local output stay untracked).
 .DS_Store
