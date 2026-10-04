@@ -1,3 +1,4 @@
+import { PROMPT_TEMPLATE_VERSION } from '../../src/libs/openai/prompt-contract';
 import { renderRunSummary } from './spike-summary';
 import type {
   AutoRunRecord,
@@ -36,7 +37,7 @@ const auto: AutoRunRecord = {
   status: 'completed',
   startedAt: '2026-10-04T10:00:00.000Z',
   finishedAt: '2026-10-04T10:01:00.000Z',
-  templateVersion: 'prompt-contract.v1',
+  templateVersion: PROMPT_TEMPLATE_VERSION,
   promptCall: success('gpt-6-luna', 'req_p'),
   imageCall: success('gpt-image-2.5-sunburst', 'req_i'),
   conceptSummary: 'Mirror',

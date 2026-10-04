@@ -1,6 +1,9 @@
 import { OpenAICallError } from '../../src/libs/openai/errors/openai-call.error';
 import { buildSettingsSnapshot } from '../../src/libs/openai/openai-requests';
-import { assembleFinalPrompt } from '../../src/libs/openai/prompt-contract';
+import {
+  assembleFinalPrompt,
+  PROMPT_TEMPLATE_VERSION,
+} from '../../src/libs/openai/prompt-contract';
 import type { PreparePromptResult } from '../../src/libs/types/openai.types';
 import { executeLiveRun } from './spike-live-run';
 import {
@@ -19,7 +22,7 @@ const promptResult: PreparePromptResult = {
     warnings: ['check copy'],
   },
   model: 'gpt-6-luna',
-  templateVersion: 'prompt-contract.v1',
+  templateVersion: PROMPT_TEMPLATE_VERSION,
   requestId: 'req_p',
   responseId: 'resp_p',
   usage: null,
